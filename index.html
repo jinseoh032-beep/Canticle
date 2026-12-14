@@ -94,6 +94,12 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .tbtns button{flex:1;border:0;border-radius:0;background:var(--p2);padding:9px;font-size:1rem}
 .tbtns button.on{background:#2d2614;color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
 .sw{display:flex;gap:8px;align-items:flex-end}.sw>div:first-child{flex:1}.sw>div:last-child{width:64px}
+.gradient-editor{margin-top:10px;padding:10px;background:#1a1a1a;border:1px solid var(--ln);border-radius:8px}
+.gradient-stop-row{display:grid;grid-template-columns:minmax(48px,64px) minmax(70px,1fr) auto;gap:6px;align-items:end;margin:7px 0}
+.gradient-stop-row label{margin:0;font-size:.72rem}
+.gradient-stop-row input[type=color]{height:34px}
+.gradient-stop-row input[type=number]{padding:6px}
+.gradient-stop-row button{padding:6px 8px}
 .note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
 .note a,.mailbox a{color:var(--gold);font-weight:700}
 .mailbox{background:#2a2412;border:1px solid #5a4a1c;border-radius:8px;padding:10px 12px;font-size:.82rem;line-height:1.6;margin-top:14px;color:var(--tx)}
@@ -301,7 +307,15 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
         <option value="grid">미세 격자</option>
         <option value="stripe">대각선 스트라이프</option>
         <option value="texture">은은한 텍스처</option>
+        <option value="custom">직접 만드는 그라데이션</option>
       </select>
+      <label>저장된 그라데이션</label>
+      <div class="row"><div><select id="savedGradient"><option value="">(선택)</option></select></div><button type="button" id="deleteGradient" disabled>삭제</button></div>
+      <div class="gradient-editor" id="barGradientEditor" hidden>
+        <div class="row"><div><label>방향 (°)</label><input type="number" id="barGradientAngle" min="0" max="360" value="90"></div><button type="button" id="addGradientStop">＋ 색상 추가</button></div>
+        <div id="gradientStops"></div>
+        <div class="row"><div><label>그라데이션 이름</label><input type="text" id="gradientName" placeholder="예: 예배 골드"></div><button type="button" id="saveGradient">저장</button></div>
+      </div>
       <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-50" max="50"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-50" max="50"></div></div>
       <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="20" max="100"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="15" max="60"></div></div>
       <div class="row"><div><label>회전 (°)</label><input type="number" id="br" value="0" min="-45" max="45"></div><div><label>진하기 (%)</label><input type="number" id="op" value="65" min="0" max="100"></div></div>
@@ -323,6 +337,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 <script>/* ===== AI가 그린 임시 배경 (그림, 사진 아님) ===== */
 const rnd=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
 const svgURI=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+const svgBase64URI=s=>"data:image/svg+xml;base64,"+btoa(s);
 const person=(x,y,s,ex)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-118" r="17"/><path d="M-27 -98 Q0 -108 27 -98 L33 -18 L-33 -18Z"/><rect x="-25" y="-18" width="21" height="118" rx="8"/><rect x="4" y="-18" width="21" height="118" rx="8"/>${ex||""}</g>`;
 const MIC='<path d="M24 -96 L64 -146 L74 -138 L36 -86Z"/><rect x="60" y="-168" width="9" height="26" rx="4" transform="rotate(35 64 -152)"/>';
 const MIC2='<g transform="scale(-1 1)">'+MIC+'</g>';
@@ -370,7 +385,11 @@ function snapshotState(){
     settings:[...document.querySelectorAll("#t1 input, #t1 select, #t2 input, #t2 select")].reduce((m,e)=>{
       if(e.type==="file")return m;
       if(e.id)m[e.id]=e.type==="checkbox"?e.checked:e.value;return m;
-    },{})
+    },{}),
+    gradient:{angle:$("barGradientAngle").value,stops:[...$("gradientStops").querySelectorAll(".gradient-stop-row")].map(row=>({
+      color:row.querySelector('input[type="color"]').value,
+      position:+row.querySelector('input[type="number"]').value
+    }))}
   };
 }
 function restoreState(s){
@@ -379,6 +398,8 @@ function restoreState(s){
     const e=$(id);if(!e)return;
     if(e.type==="checkbox")e.checked=s.settings[id];else e.value=s.settings[id];
   });
+  if(s.gradient){$("barGradientAngle").value=s.gradient.angle;renderGradientStops(s.gradient.stops)}
+  syncGradientEditor();syncBarColorField();
   cur=0;lastUndoState=JSON.stringify(snapshotState());refresh();preview();
 }
 function recordUndo(){
@@ -459,13 +480,83 @@ const BAR_STYLES={
   stripe:{css:"repeating-linear-gradient(135deg,#17191c 0 12px,#292d32 12px 15px)",svg:'<pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="#17191c"/><rect width="4" height="22" fill="#292d32"/></pattern><rect width="100%" height="100%" fill="url(#p)"/>'},
   texture:{css:"radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.12),transparent 42%),radial-gradient(ellipse at 75% 65%,rgba(255,255,255,.08),transparent 48%),#181a1d",svg:'<radialGradient id="g"><stop stop-color="#42464b"/><stop offset="1" stop-color="#181a1d"/></radialGradient><rect width="100%" height="100%" fill="url(#g)"/>'}
 };
+const savedGradientKey="canticle-saved-bar-gradients-v1";
+function readSavedGradients(){
+  try{
+    const raw=localStorage.getItem(savedGradientKey);
+    if(!raw)return [];
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data))throw new Error("저장 형식이 올바르지 않습니다.");
+    return data.filter(item=>item&&typeof item.name==="string"&&item.name.trim()&&Array.isArray(item.stops)&&item.stops.length>=2)
+      .map(item=>{
+        const angle=Number(item.angle);
+        return {name:item.name,angle:Number.isFinite(angle)?Math.max(0,Math.min(360,angle)):90,stops:normalizeGradientStops(item.stops)};
+      });
+  }catch(error){
+    alert("저장된 그라데이션을 읽지 못했습니다: "+error.message);
+    return [];
+  }
+}
+let savedGradients=readSavedGradients();
+function normalizeGradientStops(stops){
+  const valid=stops.filter(stop=>stop&&/^#[0-9a-f]{6}$/i.test(stop.color)&&Number.isFinite(Number(stop.position)))
+    .map(stop=>({color:stop.color.toUpperCase(),position:Math.max(0,Math.min(100,Number(stop.position)))}))
+    .sort((a,b)=>a.position-b.position);
+  return valid.length>=2?valid:[{color:"#000000",position:0},{color:"#D1A84E",position:100}];
+}
+function readGradientStops(){
+  return normalizeGradientStops([...$("gradientStops").querySelectorAll(".gradient-stop-row")].map(row=>({
+    color:row.querySelector('input[type="color"]').value,
+    position:row.querySelector('input[type="number"]').value
+  })));
+}
+function renderGradientStops(stops){
+  const target=$("gradientStops");target.innerHTML="";
+  normalizeGradientStops(stops).forEach((stop,index,array)=>{
+    const row=document.createElement("div");row.className="gradient-stop-row";
+    const colorWrap=document.createElement("div"),positionWrap=document.createElement("div");
+    const colorLabel=document.createElement("label");colorLabel.textContent=`색상 ${index+1}`;
+    const color=document.createElement("input");color.type="color";color.value=stop.color; color.setAttribute("aria-label",`그라데이션 색상 ${index+1}`);
+    colorWrap.append(colorLabel,color);
+    const positionLabel=document.createElement("label");positionLabel.textContent="위치 (%)";
+    const position=document.createElement("input");position.type="number";position.min="0";position.max="100";position.step="1";position.value=String(Math.round(stop.position));position.setAttribute("aria-label",`그라데이션 색상 ${index+1} 위치`);
+    positionWrap.append(positionLabel,position);
+    const remove=document.createElement("button");remove.type="button";remove.textContent="삭제";remove.disabled=array.length<=2;remove.dataset.removeGradientStop="";
+    row.append(colorWrap,positionWrap,remove);target.appendChild(row);
+  });
+}
+function renderSavedGradients(selectedName){
+  const select=$("savedGradient");select.innerHTML='<option value="">(선택)</option>';
+  savedGradients.forEach(item=>{
+    const option=document.createElement("option");option.value=item.name;option.textContent=item.name;select.appendChild(option);
+  });
+  select.value=selectedName||"";
+  $("deleteGradient").disabled=!select.value;
+}
+function syncGradientEditor(){
+  $("barGradientEditor").hidden=$("barStyle").value!=="custom";
+}
+function mixColors(first,second){
+  const a=first.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
+  const b=second.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
+  return "#"+a.map((value,index)=>Math.round((value+b[index])/2).toString(16).padStart(2,"0")).join("").toUpperCase();
+}
 function barStyleData(){
   const style=$("barStyle").value;
+  if(style==="custom"){
+    const stops=readGradientStops().map(stop=>`<stop offset="${stop.position}%" stop-color="${stop.color}"/>`).join("");
+    const rotate=(+$("barGradientAngle").value||0)-90;
+    return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs><linearGradient id="custom" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${rotate} 480 120)">${stops}</linearGradient></defs><rect width="960" height="240" fill="url(#custom)"/></svg>`);
+  }
   if(!BAR_STYLES[style])return "";
-  return svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs>${BAR_STYLES[style].svg}</defs></svg>`);
+  return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs>${BAR_STYLES[style].svg}</defs></svg>`);
 }
 function barBackground(){
   if(barimgData)return `url("${barimgData}") center/cover no-repeat`;
+  if($("barStyle").value==="custom"){
+    const stops=readGradientStops().map(stop=>`${stop.color} ${stop.position}%`).join(", ");
+    return `linear-gradient(${$("barGradientAngle").value}deg, ${stops})`;
+  }
   const style=BAR_STYLES[$("barStyle").value];
   return style?style.css:$("barc").value;
 }
@@ -588,11 +679,67 @@ function preview(){
   if(editIdx!==null&&Q[editIdx]){eb.style.display="block";eb.textContent=`'${Q[editIdx].title}' 곡을 수정 중입니다. 고친 뒤 아래 버튼을 누르세요.`;$("addq").textContent="✔ 수정 완료 (목록에 반영)"}
   else{eb.style.display="none";$("addq").textContent="＋ 이 곡을 곡 목록에 추가"}
 }
-["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","barStyle","bx","by","bw","br","op","bh","usebar","mode","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
+["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","barStyle","barGradientAngle","bx","by","bw","br","op","bh","usebar","mode","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
   .forEach(i=>{
-    $(i).addEventListener("input",()=>{preview();recordUndo()});
-    $(i).addEventListener("change",()=>{preview();recordUndo()});
+    const update=()=>{
+      if(i==="barStyle"){syncGradientEditor();syncBarColorField()}
+      preview();recordUndo();
+    };
+    $(i).addEventListener("input",update);
+    $(i).addEventListener("change",update);
   });
+function persistSavedGradients(next,selectedName){
+  try{
+    localStorage.setItem(savedGradientKey,JSON.stringify(next));
+    savedGradients=next;renderSavedGradients(selectedName);return true;
+  }catch(error){
+    alert("그라데이션을 저장하지 못했습니다: "+error.message);return false;
+  }
+}
+$("gradientStops").addEventListener("input",e=>{
+  if(!(e.target.matches('input[type="color"]')||e.target.matches('input[type="number"]')))return;
+  $("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+});
+$("gradientStops").addEventListener("change",e=>{
+  if(!(e.target.matches('input[type="color"]')||e.target.matches('input[type="number"]')))return;
+  preview();recordUndo();
+});
+$("gradientStops").addEventListener("click",e=>{
+  const remove=e.target.closest("[data-remove-gradient-stop]");if(!remove)return;
+  const stops=readGradientStops(),index=[...$("gradientStops").querySelectorAll(".gradient-stop-row")].indexOf(remove.closest(".gradient-stop-row"));
+  if(stops.length<=2)return;
+  stops.splice(index,1);renderGradientStops(stops);$("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+});
+$("addGradientStop").onclick=()=>{
+  const stops=readGradientStops();
+  let gap=0,position=50,color="#FFFFFF";
+  for(let i=1;i<stops.length;i++){
+    const currentGap=stops[i].position-stops[i-1].position;
+    if(currentGap>gap){gap=currentGap;position=(stops[i].position+stops[i-1].position)/2;color=mixColors(stops[i-1].color,stops[i].color)}
+  }
+  if(gap<2){alert("색상 위치 사이에 더 추가할 공간이 없습니다.");return}
+  stops.push({color,position});renderGradientStops(stops);$("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+};
+$("savedGradient").onchange=()=>{
+  $("deleteGradient").disabled=!$("savedGradient").value;
+  const saved=savedGradients.find(item=>item.name===$("savedGradient").value);if(!saved)return;
+  $("barStyle").value="custom";$("barGradientAngle").value=String(saved.angle);$("gradientName").value=saved.name;
+  renderGradientStops(saved.stops);syncGradientEditor();syncBarColorField();preview();recordUndo();
+};
+$("saveGradient").onclick=()=>{
+  const name=$("gradientName").value.trim();if(!name){alert("저장할 그라데이션 이름을 입력하세요.");$("gradientName").focus();return}
+  const gradient={name,angle:Math.max(0,Math.min(360,+$("barGradientAngle").value||0)),stops:readGradientStops()};
+  const existing=savedGradients.findIndex(item=>item.name===name);
+  if(existing>=0&&!confirm(`'${name}' 그라데이션을 덮어쓸까요?`))return;
+  const next=[...savedGradients];
+  if(existing>=0)next[existing]=gradient;else next.push(gradient);
+  if(persistSavedGradients(next,name)){ $("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview() }
+};
+$("deleteGradient").onclick=()=>{
+  const name=$("savedGradient").value;if(!name)return;
+  if(!confirm(`'${name}' 저장 그라데이션을 삭제할까요?`))return;
+  if(persistSavedGradients(savedGradients.filter(item=>item.name!==name),""))renderSavedGradients("");
+};
 $("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
 $("nx").onclick=()=>{cur=cur+1;preview()};
 $("resetSlide").onclick=()=>{
@@ -604,7 +751,7 @@ $("resetSlide").onclick=()=>{
 };
 addEventListener("resize",preview);
 function syncBarColorField(){
-  $("barColorField").hidden=!!barimgData;
+  $("barColorField").hidden=!!barimgData||$("barStyle").value!=="solid";
 }
 $("sourceImg").onchange=e=>{
   const file=e.target.files[0];if(!file)return;
@@ -1008,6 +1155,8 @@ document.querySelectorAll(".app>.splitter").forEach((handle,handleIndex)=>{
 applySplitterWidths(panelWidths,false);
 addEventListener("resize",()=>applySplitterWidths(panelWidths,false));
 buildFonts();$("font").value="맑은 고딕";
+renderGradientStops([{color:"#000000",position:0},{color:"#D1A84E",position:100}]);
+renderSavedGradients();syncGradientEditor();
 refresh();syncBarColorField();preview();lastUndoState=JSON.stringify(snapshotState());
 // 이전에 허용한 적이 있으면 내 컴퓨터 글꼴을 자동으로 읽어옴
 try{navigator.permissions.query({name:"local-fonts"}).then(s=>{if(s.state==="granted")loadLocal(false)}).catch(()=>{})}catch(e){}
