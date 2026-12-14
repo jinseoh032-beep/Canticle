@@ -18,9 +18,14 @@ body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:#121212;co
 .tact{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .tact button{padding:6px 12px;font-size:.85rem}
 .tact button.main{background:var(--ac);color:#1b1608;font-weight:700;padding:8px 16px;font-size:.9rem}
+.tact #exportFormat{width:auto;max-width:230px;padding:7px 9px;font-size:.78rem}
 .tact button.mail-btn{background:var(--p2);color:#fff;border:1px solid var(--ln);border-radius:99px;padding:6px 12px}
 .tact button.donate-btn{background:#263a30;color:#d9f5df;border:1px solid #416b52;border-radius:99px;padding:6px 12px}
-.direct-select{outline:2px solid #42e5c4;outline-offset:-2px;box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 12px rgba(66,229,196,.85)}
+.direct-select{outline:2px solid #42e5c4;outline-offset:-2px;box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 12px rgba(66,229,196,.85);z-index:6!important}
+#layerMenu{position:fixed;z-index:250;min-width:170px;padding:5px;background:#202020;border:1px solid #626262;border-radius:8px;box-shadow:0 8px 24px #000b}
+#layerMenu[hidden]{display:none}
+#layerMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px}
+#layerMenu button:hover{background:#343434;border-color:transparent}
 .resize-handle,.rotate-handle{position:absolute;display:none;z-index:7;border:2px solid #101818;background:#42e5c4;box-shadow:0 0 0 1px #fff}
 .resize-handle{width:13px;height:13px;right:-6px;bottom:-6px;border-radius:50%;cursor:nwse-resize}
 .rotate-handle{width:20px;height:20px;left:50%;top:-27px;transform:translateX(-50%);border-radius:50%;cursor:grab}
@@ -138,12 +143,19 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .gradient-angle-wheel::after{content:"";position:absolute;left:50%;bottom:50%;height:14px;border-left:2px solid var(--ac);transform:translateX(-50%) rotate(var(--angle));transform-origin:50% 100%}
 .gradient-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
 .gradient-name-row label{margin-top:0}
+.gradient-template-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0 12px}
+.gradient-template-card{padding:5px;text-align:left;background:#191919}
+.gradient-template-art{height:42px;display:flex;align-items:flex-end;justify-content:center;padding:0 5px 7px;border-radius:4px;background:linear-gradient(180deg,#12151b,#292d34);overflow:hidden}
+.gradient-template-bar{display:block;width:100%;height:15px;border:1px solid #ffffff66;border-radius:3px;box-shadow:0 2px 6px #0009}
+.gradient-template-name{display:block;margin-top:5px;font-size:.72rem;color:var(--tx);text-align:center}
+.gradient-template-card.selected{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .edit-mode{margin-left:4px}
 .edit-mode button{padding:6px 10px;font-size:.78rem}
 .note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
 .note a,.mailbox a{color:var(--gold);font-weight:700}
 .mailbox{background:#2a2412;border:1px solid #5a4a1c;border-radius:8px;padding:10px 12px;font-size:.82rem;line-height:1.6;margin-top:14px;color:var(--tx)}
 dialog{border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:12px;max-width:520px;width:92%;padding:20px}
+dialog button.main{background:var(--ac);color:#1b1608;font-weight:700}
 dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-height:1.8;font-size:.9rem}
 .donation-copy{font-size:.95rem;line-height:1.8;color:#e3e3e3}
 .donation-account{margin-top:14px;padding:12px;border:1px solid #416b52;border-radius:8px;background:#1a2a21;font-size:1.05rem;font-weight:700;letter-spacing:.03em}
@@ -156,6 +168,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 @media(max-width:1040px){
   .brand{font-size:.78rem}.tact a.mail{display:none}
   .tact{gap:4px}.tact button{padding:5px 7px;font-size:.72rem}.tact button.main{padding:6px 9px;font-size:.75rem}
+  .tact #exportFormat{max-width:145px;padding:5px 4px;font-size:.65rem}
   .app{display:flex;flex-direction:column;height:auto}.col{overflow:visible}
   .app .splitter{display:none}
   .center{display:contents}
@@ -179,7 +192,15 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <button id="checkUpdate" type="button">업데이트</button>
     <button class="mail mail-btn" id="mailBtn" type="button">📩 문의</button>
     <button class="donate-btn" id="donateBtn" type="button">후원</button>
-    <button class="main" id="make">PPT 만들기</button>
+    <select id="exportFormat" aria-label="내보내기 형식" title="내보내기 형식 선택">
+      <option value="pptx">PowerPoint (.pptx)</option>
+      <option value="propresenter">ProPresenter (.txt)</option>
+      <option value="holysoft">HolySoft / OpenLP (.txt)</option>
+      <option value="png">고화질 슬라이드 이미지 (.png)</option>
+      <option value="pdf">PDF 문서 (.pdf)</option>
+      <option value="live">라이브 송출 (전체화면)</option>
+    </select>
+    <button class="main" id="make">내보내기</button>
   </div>
 </header>
 <dialog id="guide">
@@ -189,7 +210,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <li>가운데 <b>미리보기 화면</b>과 왼쪽 슬라이드 목록(1, 2, 3…)에서 결과를 확인하세요. 키보드 <b>← →</b> 로 넘길 수 있어요.</li>
     <li>위쪽 <b>[송출 화면]</b>을 누르면 크로마키 초록이 없어지고, 임시 배경 위에 자막이 어떻게 보이는지 볼 수 있어요. 기본 배경은 AI가 그린 찬양 장면이고, <b>내 사진</b>도 넣을 수 있어요. <b>[전체화면 송출]</b>은 Esc로 닫아요.</li>
     <li>곡이 여러 개면 <b>[＋ 이 곡을 곡 목록에 추가]</b>를 누르세요. 오른쪽 설정은 스위치를 켜면 세부 설정이 나타나요.</li>
-    <li>위쪽 <b>[PPT 만들기]</b>를 누르면 다운로드 폴더에 저장돼요. 글꼴은 PPT를 여는 컴퓨터에도 설치되어 있어야 같은 모양으로 나와요.</li>
+    <li>위쪽에서 출력 형식을 고른 뒤 <b>[내보내기]</b>를 누르세요. 파일은 저장 창에서 원하는 위치를 선택할 수 있어요.</li>
   </ol>
   <div class="mailbox">📩 사용하다가 <b>버그(오류)</b>를 발견하시거나 <b>있으면 좋을 것 같은 기능</b>이 있으면 연락 주세요.<br><a href="mailto:jangsangyohoeigsan@gmail.com">jangsangyohoeigsan@gmail.com</a></div>
   <div class="btns"><button id="guideClose" type="button">닫기</button></div>
@@ -204,18 +225,24 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <div class="donation-account">국민은행 7023-9074-1202-24</div>
   <div class="btns" style="margin-top:12px"><button type="button" id="donationClose">닫기</button></div>
 </dialog>
-<dialog id="downloadChoice">
-  <h3 style="margin-top:0">PPT 저장 위치</h3>
-  <p>다운로드 전에 저장할 방법을 선택하세요.</p>
-  <select id="downloadMode">
-    <option value="downloads">다운로드 폴더</option>
-    <option value="drive">Google Drive 폴더</option>
-  </select>
+<dialog id="updateChoice">
+  <h3 id="updatePromptTitle" style="margin-top:0">업데이트를 사용할 수 있습니다</h3>
+  <div id="updatePromptNotes" class="note"></div>
+  <label for="updateDate">업데이트 예약 날짜와 시간</label>
+  <div class="row">
+    <div><input type="date" id="updateDate" aria-label="업데이트 예약 날짜"></div>
+    <div><input type="time" id="updateTime" aria-label="업데이트 예약 시간"></div>
+  </div>
   <div class="btns" style="margin-top:12px">
-    <button type="button" id="downloadCancel">취소</button>
-    <button type="button" id="downloadConfirm" class="main">저장하기</button>
+    <button type="button" id="updateLater">나중에</button>
+    <button type="button" id="updateScheduleConfirm">예약</button>
+    <button type="button" id="updateNow" class="main">지금 업데이트</button>
   </div>
 </dialog>
+<div id="layerMenu" role="menu" hidden>
+  <button type="button" role="menuitem" data-layer-action="front">맨 앞으로</button>
+  <button type="button" role="menuitem" data-layer-action="back">맨 뒤로</button>
+</div>
 <dialog id="contact">
   <h3 style="margin-top:0">문의하기</h3>
   <p style="margin:8px 0 6px">이메일 주소</p>
@@ -299,7 +326,26 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   </div>
 
   <div class="tabc on" id="t1">
-    <div class="sw"><div><label style="margin-top:0">글꼴</label><select id="font"></select></div><div><input type="color" id="color" value="#ffffff"></div></div>
+    <div class="sw"><div><label style="margin-top:0">글꼴</label><select id="font"></select></div><div id="textColorField"><label style="margin-top:0">글자 색</label><input type="color" id="color" value="#ffffff"></div></div>
+    <div class="sect hastg"><div class="sh"><span>글자 그라데이션</span><label class="tg"><input type="checkbox" id="useTextGradient"><i></i></label></div><div class="sb">
+      <div class="gradient-template-grid" id="textGradientTemplates" aria-label="글자 그라데이션 템플릿"></div>
+      <label>저장된 그라데이션</label>
+      <div class="row"><div><select id="textSavedGradient"><option value="">(선택)</option></select></div><button type="button" id="textDeleteGradient" disabled>삭제</button></div>
+      <div class="gradient-editor" id="textGradientEditor" hidden>
+        <div class="gradient-slider-wrap"><div id="textGradientBar" class="gradient-preview" aria-label="글자 그라데이션 위치 편집"><div id="textGradientPins" class="gradient-pins"></div></div></div>
+        <div class="gradient-stop-details">
+          <div><label for="textSelectedStopColor">선택 색상</label><input type="color" id="textSelectedStopColor" value="#ffffff"></div>
+          <div><label for="textSelectedStopAlpha">투명도 <span id="textStopAlphaValue">100%</span></label><input type="range" id="textSelectedStopAlpha" min="0" max="100" value="100"></div>
+          <button type="button" id="textDeleteSelectedStop">선택 색상 삭제</button>
+        </div>
+        <div class="gradient-angle-row">
+          <div><label>방향</label><div id="textGradientAngleWheel" class="gradient-angle-wheel" role="slider" aria-label="글자 그라데이션 방향" aria-valuemin="0" aria-valuemax="360" tabindex="0"></div></div>
+          <div><label for="textGradientAngle">방향 (°)</label><input type="number" id="textGradientAngle" min="0" max="360" value="90"></div>
+        </div>
+        <div class="gradient-name-row"><div><label for="textGradientName">그라데이션 이름</label><input type="text" id="textGradientName" placeholder="예: 글자 골드"></div><button type="button" id="textSaveGradient">저장</button></div>
+        <button type="button" id="textAddGradientStop" style="width:100%;margin-top:8px">＋ 색상 추가</button>
+      </div>
+    </div></div>
     <div class="btns" style="margin-top:6px"><button type="button" id="localfonts">내 컴퓨터 글꼴 불러오기</button></div>
     <div class="row">
       <div><label>글자 크기</label><input type="number" id="size" value="54" min="16" max="120"></div>
@@ -360,25 +406,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
       <label for="sourceImg">배경 및 자막바 이미지 불러오기</label><input type="file" id="sourceImg" accept="image/*">
       <button type="button" id="clearSource" style="margin-top:6px;width:100%">배경 및 자막바 이미지 제거</button>
     </div></div>
-    <div class="sect hastg"><div class="sh"><span>자막바 (배경 띠)</span><label class="tg"><input type="checkbox" id="usebar" checked><i></i></label></div><div class="sb">
+    <div class="sect hastg"><div class="sh"><span>단색 자막바</span><label class="tg"><input type="checkbox" id="usebar" checked><i></i></label></div><div class="sb">
       <div id="barColorField"><label>자막바 색</label><input type="color" id="barc" value="#000000"></div>
-      <label>단색 / 템플릿</label>
-      <select id="barStyle">
-        <option value="solid">단색</option>
-        <option value="gold">골드 쉐이드</option>
-        <option value="navy">로열 네이비</option>
-        <option value="silver">다크 실버</option>
-        <option value="fade">은은한 투명 페이드</option>
-        <option value="grid">미세 격자</option>
-        <option value="stripe">대각선 스트라이프</option>
-        <option value="texture">은은한 텍스처</option>
-      </select>
       <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-50" max="50"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-50" max="50"></div></div>
       <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="20" max="100"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="15" max="60"></div></div>
       <div class="row"><div><label>회전 (°)</label><input type="number" id="br" value="0" min="-45" max="45"></div><div><label>진하기 (%)</label><input type="number" id="op" value="65" min="0" max="100"></div></div>
     </div></div>
-    <div class="sect hastg"><div class="sh"><span>그라데이션 편집</span><label class="tg"><input type="checkbox" id="useGradient"><i></i></label></div><div class="sb">
-      <div class="note" style="margin:0 0 8px">켜면 단색·템플릿 대신 저장된 사용자 그라데이션이 적용됩니다.</div>
+    <div class="sect hastg"><div class="sh"><span>자막바 그라데이션</span><label class="tg"><input type="checkbox" id="useGradient"><i></i></label></div><div class="sb">
+      <div class="note" style="margin:0 0 8px">그라데이션을 켜면 단색 자막바 대신 그라데이션만 표시됩니다.</div>
+      <label>그라데이션 템플릿</label>
+      <div class="gradient-template-grid" id="barGradientTemplates" aria-label="자막바 그라데이션 템플릿"></div>
       <label>저장된 그라데이션</label>
       <div class="row"><div><select id="savedGradient"><option value="">(선택)</option></select></div><button type="button" id="deleteGradient" disabled>삭제</button></div>
       <div class="gradient-editor" id="barGradientEditor" hidden>
@@ -405,13 +442,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <div class="sect on"><div class="sh"><span>Canticle 업데이트</span></div><div class="sb">
       <label id="updateNotesTitle">최근 업데이트 내용</label>
       <div id="updateNotes" class="note">현재 업데이트 기록이 없습니다.</div>
-      <div class="note" style="margin-top:10px">업데이트는 앱 실행 시 자동으로 확인하며, 다운로드가 끝나면 자동 설치 후 앱이 다시 시작됩니다.</div>
-      <label>업데이트 확인 예약</label>
-      <div class="row">
-        <div><input type="date" id="updateDate" aria-label="업데이트 예약 날짜"></div>
-        <div><input type="time" id="updateTime" aria-label="업데이트 예약 시간"></div>
-      </div>
-      <button type="button" id="updateSchedule" style="width:100%;margin-top:8px">예약 업데이트</button>
+      <div class="note" style="margin-top:10px">새 업데이트가 있으면 실행할 때 선택 창이 표시됩니다. 지금 설치하거나, 나중에 하거나, 원하는 시간으로 예약할 수 있습니다.</div>
+      <button type="button" id="updateSchedule" style="width:100%;margin-top:8px">업데이트 예약 설정</button>
     </div></div>
   </div>
 </section>
@@ -462,9 +494,9 @@ let imgData="",barimgData="",cur=0,Q=[],editIdx=null,view="edit";
 let undoStack=[],redoStack=[];
 let lastUndoState="";
 let slideEditScope=localStorage.getItem("canticle-slide-edit-scope-v1")==="single"?"single":"all";
-let activeSlideKey="",selectedLayer="text",globalSlideSettings=null,slideOverrides={};
+let activeSlideKey="",selectedLayer="text",modifierLayerSelection=false,layerOrder=["bar","text"],globalSlideSettings=null,slideOverrides={};
 try{slideOverrides=JSON.parse(localStorage.getItem("canticle-slide-overrides-v1")||"{}")}catch(error){console.error("슬라이드별 설정을 읽지 못했습니다.",error)}
-const slideStyleIds=["font","size","auto","bold","italic","ul","st","mode","textAlign","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","barc","barStyle","usebar","useGradient","bx","by","bw","bh","br","op","barGradientAngle","savedGradient","gradientName"];
+const slideStyleIds=["font","size","auto","bold","italic","ul","st","mode","textAlign","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
 function captureControlValues(ids){
   return ids.reduce((state,id)=>{
     const element=$(id);if(!element)return state;
@@ -473,10 +505,16 @@ function captureControlValues(ids){
   },{});
 }
 function captureSlideStyle(){
-  return {settings:captureControlValues(slideStyleIds),gradient:{angle:$("barGradientAngle").value,stops:readGradientStops()}};
+  return {
+    settings:captureControlValues(slideStyleIds),
+    gradient:{angle:$("barGradientAngle").value,stops:readGradientStops()},
+    textGradient:{angle:$("textGradientAngle").value,stops:readTextGradientStops()},
+    layerOrder:[...layerOrder]
+  };
 }
 function applySlideStyle(style){
   if(!style)return;
+  if(Array.isArray(style.layerOrder)&&style.layerOrder.length===2&&style.layerOrder.includes("bar")&&style.layerOrder.includes("text"))layerOrder=[...style.layerOrder];
   Object.keys(style.settings||{}).forEach(id=>{
     const element=$(id);if(!element)return;
     if(element.type==="checkbox")element.checked=style.settings[id];else element.value=style.settings[id];
@@ -485,7 +523,11 @@ function applySlideStyle(style){
     $("barGradientAngle").value=style.gradient.angle;
     renderGradientStops(style.gradient.stops);
   }
-  syncGradientEditor();syncBarColorField();syncTextAlignButtons();
+  if(style.textGradient){
+    $("textGradientAngle").value=style.textGradient.angle;
+    renderTextGradientStops(style.textGradient.stops);
+  }
+  syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();
 }
 function persistSlideSettings(){
   const style=captureSlideStyle();
@@ -515,11 +557,13 @@ function snapshotState(){
     queue:JSON.stringify(Q),editIdx,
     slideEditScope,globalSlideSettings:globalSlideSettings?JSON.stringify(globalSlideSettings):"",
     slideOverrides:JSON.stringify(slideOverrides),
+    layerOrder:[...layerOrder],
     settings:[...document.querySelectorAll("#t1 input, #t1 select, #t2 input, #t2 select")].reduce((m,e)=>{
       if(e.type==="file")return m;
       if(e.id)m[e.id]=e.type==="checkbox"?e.checked:e.value;return m;
     },{}),
-    gradient:{angle:$("barGradientAngle").value,stops:readGradientStops()}
+    gradient:{angle:$("barGradientAngle").value,stops:readGradientStops()},
+    textGradient:{angle:$("textGradientAngle").value,stops:readTextGradientStops()}
   };
 }
 function restoreState(s){
@@ -529,10 +573,12 @@ function restoreState(s){
     if(e.type==="checkbox")e.checked=s.settings[id];else e.value=s.settings[id];
   });
   if(s.gradient){$("barGradientAngle").value=s.gradient.angle;renderGradientStops(s.gradient.stops)}
+  if(s.textGradient){$("textGradientAngle").value=s.textGradient.angle;renderTextGradientStops(s.textGradient.stops)}
+  if(Array.isArray(s.layerOrder)&&s.layerOrder.length===2&&s.layerOrder.includes("bar")&&s.layerOrder.includes("text"))layerOrder=[...s.layerOrder];
   slideEditScope=s.slideEditScope||"all";
   globalSlideSettings=s.globalSlideSettings?JSON.parse(s.globalSlideSettings):captureSlideStyle();
   slideOverrides=JSON.parse(s.slideOverrides||"{}");
-  syncGradientEditor();syncBarColorField();syncTextAlignButtons();updateSlideScopeButtons();
+  syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();updateSlideScopeButtons();
   cur=0;activeSlideKey="";lastUndoState=JSON.stringify(snapshotState());refresh();preview();
 }
 function recordUndo(){
@@ -607,15 +653,12 @@ function textGeo(){
   const m=$("mode").value;
   return {l:0,w:m==="left"?0.7:1,t:m==="center"?0.38:0.73,h:0.24,align:$("textAlign").value|| (m==="left"?"left":"center")};
 }
-const BAR_STYLES={
-  gold:{css:"linear-gradient(110deg,#5b4219 0%,#d1a84e 48%,#594016 100%)",svg:'<linearGradient id="g" x2="1"><stop stop-color="#5b4219"/><stop offset=".48" stop-color="#d1a84e"/><stop offset="1" stop-color="#594016"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/>'},
-  navy:{css:"linear-gradient(110deg,#08152d,#173c6b 52%,#08152d)",svg:'<linearGradient id="g" x2="1"><stop stop-color="#08152d"/><stop offset=".52" stop-color="#173c6b"/><stop offset="1" stop-color="#08152d"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/>'},
-  silver:{css:"linear-gradient(110deg,#25282d,#686d73 50%,#25282d)",svg:'<linearGradient id="g" x2="1"><stop stop-color="#25282d"/><stop offset=".5" stop-color="#686d73"/><stop offset="1" stop-color="#25282d"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/>'},
-  fade:{css:"linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.82) 18%,rgba(0,0,0,.82) 82%,rgba(0,0,0,0))",svg:'<linearGradient id="g"><stop stop-color="#000" stop-opacity="0"/><stop offset=".18" stop-color="#000" stop-opacity=".82"/><stop offset=".82" stop-color="#000" stop-opacity=".82"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><rect width="100%" height="100%" fill="url(#g)"/>'},
-  grid:{css:"linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px),#15191d",svg:'<pattern id="p" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1"/></pattern><rect width="100%" height="100%" fill="#15191d"/><rect width="100%" height="100%" fill="url(#p)"/>'},
-  stripe:{css:"repeating-linear-gradient(135deg,#17191c 0 12px,#292d32 12px 15px)",svg:'<pattern id="p" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="22" fill="#17191c"/><rect width="4" height="22" fill="#292d32"/></pattern><rect width="100%" height="100%" fill="url(#p)"/>'},
-  texture:{css:"radial-gradient(ellipse at 20% 30%,rgba(255,255,255,.12),transparent 42%),radial-gradient(ellipse at 75% 65%,rgba(255,255,255,.08),transparent 48%),#181a1d",svg:'<radialGradient id="g"><stop stop-color="#42464b"/><stop offset="1" stop-color="#181a1d"/></radialGradient><rect width="100%" height="100%" fill="url(#g)"/>'}
-};
+const GRADIENT_TEMPLATES=[
+  {name:"골드 쉐이드",angle:110,stops:[{color:"#5B4219",position:0},{color:"#D1A84E",position:48},{color:"#594016",position:100}]},
+  {name:"로열 네이비",angle:110,stops:[{color:"#08152D",position:0},{color:"#173C6B",position:52},{color:"#08152D",position:100}]},
+  {name:"다크 실버",angle:110,stops:[{color:"#25282D",position:0},{color:"#686D73",position:50},{color:"#25282D",position:100}]},
+  {name:"투명 페이드",angle:90,stops:[{color:"#000000",alpha:0,position:0},{color:"#000000",alpha:82,position:18},{color:"#000000",alpha:82,position:82},{color:"#000000",alpha:0,position:100}]}
+];
 const savedGradientKey="canticle-saved-bar-gradients-v1";
 function readSavedGradients(){
   try{
@@ -636,6 +679,8 @@ function readSavedGradients(){
 let savedGradients=readSavedGradients();
 let gradientStops=[{color:"#000000",position:0,alpha:100},{color:"#D1A84E",position:100,alpha:100}];
 let selectedGradientStop=0;
+let textGradientStops=[{color:"#FFFFFF",position:0,alpha:100},{color:"#D1A84E",position:100,alpha:100}];
+let selectedTextGradientStop=0;
 function normalizeGradientStops(stops){
   const valid=stops.filter(stop=>stop&&/^#[0-9a-f]{6}$/i.test(stop.color)&&Number.isFinite(Number(stop.position)))
     .map(stop=>({
@@ -648,13 +693,21 @@ function normalizeGradientStops(stops){
 function readGradientStops(){
   return normalizeGradientStops(gradientStops);
 }
+function readTextGradientStops(){
+  return normalizeGradientStops(textGradientStops);
+}
 function renderGradientStops(stops,selected=0){
   gradientStops=normalizeGradientStops(stops);
   selectedGradientStop=Math.max(0,Math.min(gradientStops.length-1,selected));
   renderGradientEditor();
 }
-function gradientCss(){
-  return [...gradientStops].sort((a,b)=>a.position-b.position)
+function renderTextGradientStops(stops,selected=0){
+  textGradientStops=normalizeGradientStops(stops);
+  selectedTextGradientStop=Math.max(0,Math.min(textGradientStops.length-1,selected));
+  renderTextGradientEditor();
+}
+function gradientCss(stops=gradientStops){
+  return [...stops].sort((a,b)=>a.position-b.position)
     .map(stop=>`${rgbaForStop(stop)} ${stop.position}%`).join(", ");
 }
 function rgbaForStop(stop){
@@ -681,18 +734,83 @@ function renderGradientEditor(){
   $("gradientAngleWheel").style.setProperty("--angle",`${+$("barGradientAngle").value||0}deg`);
   $("gradientAngleWheel").setAttribute("aria-valuenow",String(+$("barGradientAngle").value||0));
 }
-function renderSavedGradients(selectedName){
-  const select=$("savedGradient");select.innerHTML='<option value="">(선택)</option>';
-  savedGradients.forEach(item=>{
-    const option=document.createElement("option");option.value=item.name;option.textContent=item.name;select.appendChild(option);
+function renderTextGradientEditor(){
+  const bar=$("textGradientBar"),pins=$("textGradientPins");
+  if(!bar||!pins)return;
+  bar.style.background=`linear-gradient(${$("textGradientAngle").value}deg, ${gradientCss(textGradientStops)})`;
+  pins.innerHTML="";
+  textGradientStops.forEach((stop,index)=>{
+    const pin=document.createElement("button");
+    pin.type="button";pin.className="gradient-stop-pin"+(index===selectedTextGradientStop?" selected":"");
+    pin.style.left=stop.position+"%";pin.style.backgroundColor=stop.color;pin.dataset.index=String(index);
+    pin.setAttribute("aria-label",`글자 색상 정지점 ${index+1}, ${Math.round(stop.position)}%`);
+    pins.appendChild(pin);
   });
-  select.value=selectedName||"";
+  const selected=textGradientStops[selectedTextGradientStop];
+  $("textSelectedStopColor").value=selected.color;
+  $("textSelectedStopAlpha").value=String(Math.round(selected.alpha));
+  $("textStopAlphaValue").textContent=`${Math.round(selected.alpha)}%`;
+  $("textDeleteSelectedStop").disabled=textGradientStops.length<=2;
+  $("textGradientAngleWheel").style.setProperty("--angle",`${+$("textGradientAngle").value||0}deg`);
+  $("textGradientAngleWheel").setAttribute("aria-valuenow",String(+$("textGradientAngle").value||0));
+}
+function renderSavedGradients(selectedBarName=$("savedGradient").value,selectedTextName=$("textSavedGradient").value){
+  const select=$("savedGradient"),textSelect=$("textSavedGradient");
+  select.innerHTML='<option value="">(선택)</option>';
+  textSelect.innerHTML='<option value="">(선택)</option>';
+  savedGradients.forEach(item=>{
+    [select,textSelect].forEach(target=>{
+      const option=document.createElement("option");option.value=item.name;option.textContent=item.name;target.appendChild(option);
+    });
+  });
+  select.value=selectedBarName||"";
+  textSelect.value=selectedTextName||"";
   $("deleteGradient").disabled=!select.value;
+  $("textDeleteGradient").disabled=!textSelect.value;
 }
 function syncGradientEditor(){
   $("barGradientEditor").hidden=!$("useGradient").checked;
   $("useGradient").closest(".sect").classList.toggle("on",$("useGradient").checked);
   if(!$("barGradientEditor").hidden)renderGradientEditor();
+}
+function syncTextGradientEditor(){
+  $("textGradientEditor").hidden=!$("useTextGradient").checked;
+  $("useTextGradient").closest(".sect").classList.toggle("on",$("useTextGradient").checked);
+  if(!$("textGradientEditor").hidden)renderTextGradientEditor();
+}
+function syncBarModes(){
+  if($("useGradient").checked)$("usebar").checked=false;
+}
+function syncTextColorField(){
+  $("textColorField").hidden=$("useTextGradient").checked;
+}
+function renderGradientTemplateGallery(targetId,targetKind){
+  const gallery=$(targetId);gallery.innerHTML="";
+  GRADIENT_TEMPLATES.forEach((template,index)=>{
+    const button=document.createElement("button");
+    button.type="button";button.className="gradient-template-card";
+    button.setAttribute("aria-label",`${template.name} 템플릿 적용`);
+    const art=document.createElement("span");art.className="gradient-template-art";
+    const strip=document.createElement("span");strip.className="gradient-template-bar";
+    strip.style.background=`linear-gradient(${template.angle}deg, ${gradientCss(template.stops)})`;
+    art.appendChild(strip);
+    const name=document.createElement("span");name.className="gradient-template-name";name.textContent=template.name;
+    button.append(art,name);
+    button.onclick=()=>{
+      if(targetKind==="bar"){
+        $("barGradientAngle").value=String(template.angle);
+        renderGradientStops(template.stops);
+        $("usebar").checked=false;$("useGradient").checked=true;
+        syncGradientEditor();syncBarModes();syncBarColorField();
+      }else{
+        $("textGradientAngle").value=String(template.angle);
+        renderTextGradientStops(template.stops);
+        $("useTextGradient").checked=true;syncTextGradientEditor();syncTextColorField();
+      }
+      persistSlideSettings();preview();recordUndo();
+    };
+    gallery.appendChild(button);
+  });
 }
 function mixColors(first,second){
   const a=first.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
@@ -700,24 +818,23 @@ function mixColors(first,second){
   return "#"+a.map((value,index)=>Math.round((value+b[index])/2).toString(16).padStart(2,"0")).join("").toUpperCase();
 }
 function barStyleData(){
-  const style=$("barStyle").value;
-  if($("useGradient").checked){
-    const stops=[...readGradientStops()].sort((a,b)=>a.position-b.position).map(stop=>`<stop offset="${stop.position}%" stop-color="${stop.color}" stop-opacity="${stop.alpha/100}"/>`).join("");
-    const rotate=(+$("barGradientAngle").value||0)-90;
-    return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs><linearGradient id="custom" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${rotate} 480 120)">${stops}</linearGradient></defs><rect width="960" height="240" fill="url(#custom)"/></svg>`);
-  }
-  if(!BAR_STYLES[style])return "";
-  return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs>${BAR_STYLES[style].svg}</defs></svg>`);
+  if(!$("useGradient").checked)return "";
+  const stops=[...readGradientStops()].sort((a,b)=>a.position-b.position).map(stop=>`<stop offset="${stop.position}%" stop-color="${stop.color}" stop-opacity="${stop.alpha/100}"/>`).join("");
+  const rotate=(+$("barGradientAngle").value||0)-90;
+  return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs><linearGradient id="custom" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${rotate} 480 120)">${stops}</linearGradient></defs><rect width="960" height="240" fill="url(#custom)"/></svg>`);
 }
 function barBackground(){
   if(barimgData)return `url("${barimgData}") center/cover no-repeat`;
   if($("useGradient").checked){
     return `linear-gradient(${$("barGradientAngle").value}deg, ${gradientCss()})`;
   }
-  const style=BAR_STYLES[$("barStyle").value];
-  return style?style.css:$("barc").value;
+  return $("barc").value;
+}
+function textGradientCss(){
+  return `linear-gradient(${$("textGradientAngle").value}deg, ${gradientCss(textGradientStops)})`;
 }
 let activeSmartGuides={x:false,y:false};
+let layerKeyboardMove=false,smartGuideHideTimer=null;
 let suppressNextPreviewClick=false;
 function preventNextPreviewClick(){
   suppressNextPreviewClick=true;
@@ -758,6 +875,33 @@ function autoSize(lines,base){
   const byW=(g.w*960-30)/(maxW*1.05),byH=(g.h*540-30)/(lines.length*1.35);
   return Math.max(18,Math.floor(Math.min(base,byW,byH)));
 }
+function hideLayerMenu(){ $("layerMenu").hidden=true; }
+$("prev").addEventListener("contextmenu",event=>{
+  const item=event.target.closest(".bar,.pt");
+  if(!item)return;
+  event.preventDefault();
+  const contextLayer=modifierLayerSelection?selectedLayer:item.dataset.kind;
+  selectedLayer=contextLayer;
+  $("prev").querySelectorAll(".bar,.pt").forEach(layer=>layer.classList.toggle("direct-select",layer.dataset.kind===contextLayer));
+  const menu=$("layerMenu");
+  menu.hidden=false;
+  menu.style.left=`${Math.min(event.clientX,window.innerWidth-menu.offsetWidth-8)}px`;
+  menu.style.top=`${Math.min(event.clientY,window.innerHeight-menu.offsetHeight-8)}px`;
+  menu.dataset.layer=selectedLayer;
+});
+$("layerMenu").addEventListener("click",event=>{
+  const action=event.target.closest("[data-layer-action]")?.dataset.layerAction;
+  if(!action)return;
+  const layer=$("layerMenu").dataset.layer;
+  const other=layer==="bar"?"text":"bar";
+  layerOrder=action==="front"?[other,layer]:[layer,other];
+  modifierLayerSelection=false;
+  hideLayerMenu();persistSlideSettings();preview();recordUndo();
+});
+document.addEventListener("pointerdown",event=>{
+  if(!$("layerMenu").hidden&&!event.target.closest("#layerMenu"))hideLayerMenu();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")hideLayerMenu()});
 
 /* ===== 미리보기 ===== */
 function paint(el,s,w,out){
@@ -767,10 +911,10 @@ function paint(el,s,w,out){
   else{el.style.backgroundColor=$("bg").value;el.style.backgroundImage=imgData?`url(${imgData})`:"none"}
   if(reusable)el.querySelector(".tag")?.remove();else el.innerHTML="";
   let b=reusable?el.querySelector(".bar"):null;
-  if($("usebar").checked){
+  if($("usebar").checked||$("useGradient").checked){
     if(!b){b=document.createElement("div");b.className="bar";b.dataset.kind="bar";b.innerHTML='<span class="resize-handle"></span><span class="rotate-handle" aria-label="자막바 회전"></span>';el.appendChild(b)}
     b.style.left=pct(bg.l);b.style.top=pct(bg.t);b.style.width=pct(bg.w);b.style.height=pct(bg.h);
-    b.style.background=barBackground();b.style.backgroundSize=barimgData?"cover":($("barStyle").value==="grid"?"18px 18px,18px 18px,auto":"auto");
+    b.style.background=barBackground();b.style.backgroundSize=barimgData?"cover":"auto";
     b.style.opacity=$("op").value/100;b.style.transform=`rotate(${+$("br").value||0}deg)`;
   }else if(b)b.remove();
   let t=reusable?el.querySelector(".pt"):null;
@@ -794,8 +938,18 @@ function paint(el,s,w,out){
   t.style.letterSpacing=(+$("ls").value||0)*k+"px";
   t.style.textDecoration=($("ul").checked?"underline ":"")+($("st").checked?"line-through":"")||"none";
   t.style.color=$("color").value;
+  if($("useTextGradient").checked){
+    content.style.backgroundImage=textGradientCss();
+    content.style.backgroundClip="text";content.style.webkitBackgroundClip="text";
+    content.style.color="transparent";content.style.webkitTextFillColor="transparent";
+  }else{
+    content.style.backgroundImage="none";content.style.backgroundClip="";content.style.webkitBackgroundClip="";
+    content.style.color="";content.style.webkitTextFillColor="";
+  }
   t.style.webkitTextStroke=$("outl").checked?((+$("ow").value||2)*k*2.4)+"px "+$("oc").value:"0";
   t.style.paintOrder="stroke fill";
+  t.style.zIndex=String(2+layerOrder.indexOf("text"));
+  if(b)b.style.zIndex=String(2+layerOrder.indexOf("bar"));
   const kk=k*1.3,ang=(+$("sa").value)*Math.PI/180,dist=+$("sd").value,rgb=$("sc").value.match(/\w\w/g).map(x=>parseInt(x,16));
   t.style.textShadow=$("shd").checked?`${Math.cos(ang)*dist*kk}px ${Math.sin(ang)*dist*kk}px ${(+$("sb").value)*kk}px rgba(${rgb},${$("so").value/100})`:"none";
   if(reusable){
@@ -808,17 +962,25 @@ function paint(el,s,w,out){
     selectable.forEach(item=>{
       item.onclick=e=>e.stopPropagation();
       item.onpointerdown=e=>{
+        if(e.button!==0)return;
         e.preventDefault();e.stopPropagation();
         if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
-        selectedLayer=item.dataset.kind;
+        const handle=e.target.classList.contains("rotate-handle")||e.target.classList.contains("resize-handle");
+        let activeItem=item;
+        if((e.ctrlKey||e.shiftKey)&&!handle){
+          const other=selectable.find(candidate=>candidate!==item),bounds=other?.getBoundingClientRect();
+          if(bounds&&e.clientX>=bounds.left&&e.clientX<=bounds.right&&e.clientY>=bounds.top&&e.clientY<=bounds.bottom)activeItem=other;
+        }
+        selectedLayer=activeItem.dataset.kind;
+        modifierLayerSelection=activeItem!==item;
         selectable.forEach(x=>x.classList.remove("direct-select"));
-        item.classList.add("direct-select");
+        activeItem.classList.add("direct-select");
         const rect=el.getBoundingClientRect();
         let moved=false;
-        if(e.target.classList.contains("rotate-handle")){
-          const itemRect=item.getBoundingClientRect(),centerX=itemRect.left+itemRect.width/2,centerY=itemRect.top+itemRect.height/2;
+        if(activeItem===item&&e.target.classList.contains("rotate-handle")){
+          const itemRect=activeItem.getBoundingClientRect(),centerX=itemRect.left+itemRect.width/2,centerY=itemRect.top+itemRect.height/2;
           const startAngle=Math.atan2(e.clientY-centerY,e.clientX-centerX)*180/Math.PI;
-          const id=item.dataset.kind==="bar"?"br":"txr",startRotation=Number($(id).value)||0;
+          const id=activeItem.dataset.kind==="bar"?"br":"txr",startRotation=Number($(id).value)||0;
           const rotate=ev=>{
             const angle=Math.atan2(ev.clientY-centerY,ev.clientX-centerX)*180/Math.PI;
             const delta=((angle-startAngle+540)%360)-180;
@@ -834,13 +996,13 @@ function paint(el,s,w,out){
           window.addEventListener("pointerup",finishRotate,{once:true});
           return;
         }
-        if(e.target.classList.contains("resize-handle")){
+        if(activeItem===item&&e.target.classList.contains("resize-handle")){
           const startX=e.clientX,startY=e.clientY;
           const startBW=+$("bw").value||100,startBH=+$("bh").value||29,startTW=+$("txw").value||100,startTH=+$("txh").value||100;
           const resize=ev=>{
             const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
             moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
-            if(item.dataset.kind==="bar"){
+            if(activeItem.dataset.kind==="bar"){
               $("bw").value=Math.max(20,Math.min(100,Math.round(startBW+dx)));
               $("bh").value=Math.max(15,Math.min(60,Math.round(startBH+dy)));
             }else{
@@ -860,7 +1022,7 @@ function paint(el,s,w,out){
         const move=ev=>{
           const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
           moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
-          const kind=item.dataset.kind;
+          const kind=activeItem.dataset.kind;
           const xId=kind==="bar"?"bx":"txx",yId=kind==="bar"?"by":"txy";
           $(xId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBX:startTX)+dx)));
           $(yId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBY:startTY)+dy)));
@@ -874,7 +1036,7 @@ function paint(el,s,w,out){
           setSmartGuides(snapped.x,snapped.y);
           schedulePreview();
         };
-        item.setPointerCapture?.(e.pointerId);
+        activeItem.setPointerCapture?.(e.pointerId);
         const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);hideSmartGuides();persistSlideSettings();if(moved)preventNextPreviewClick();recordUndo()};
         window.addEventListener("pointermove",move);
         window.addEventListener("pointerup",finish,{once:true});
@@ -938,7 +1100,7 @@ function preview(){
   if(editIdx!==null&&Q[editIdx]){eb.style.display="block";eb.textContent=`'${Q[editIdx].title}' 곡을 수정 중입니다. 고친 뒤 아래 버튼을 누르세요.`;$("addq").textContent="✔ 수정 완료 (목록에 반영)"}
   else{eb.style.display="none";$("addq").textContent="＋ 이 곡을 곡 목록에 추가"}
 }
-["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","barStyle","barGradientAngle","bx","by","bw","br","op","bh","usebar","useGradient","mode","textAlign","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
+["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","barGradientAngle","textGradientAngle","bx","by","bw","br","op","bh","usebar","useGradient","useTextGradient","mode","textAlign","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
   .forEach(i=>{
     const update=()=>{
       if(i==="mode"){
@@ -946,12 +1108,22 @@ function preview(){
         Object.keys(defaults).forEach(id=>$(id).value=defaults[id]);
         $("textAlign").value=$("mode").value==="left"?"left":"center";
       }
-      if(i==="barStyle")$("useGradient").checked=false;
-      if(i==="barStyle"||i==="useGradient"){syncGradientEditor();syncBarColorField()}
+      if(i==="usebar"&&$("usebar").checked)$("useGradient").checked=false;
+      if(i==="useGradient"&&$("useGradient").checked)$("usebar").checked=false;
+      if(i==="usebar"||i==="useGradient"){syncBarModes();syncGradientEditor();syncBarColorField()}
+      if(i==="useTextGradient"){syncTextGradientEditor();syncTextColorField()}
       if(i==="barGradientAngle")renderGradientEditor();
+      if(i==="textGradientAngle")renderTextGradientEditor();
       if(positionFields[i]){
-        const {axis}=positionFields[i],result=snapLayerAxis(positionFields[i].kind,axis);
-        setSmartGuides(axis==="x"&&result.snapped,axis==="y"&&result.snapped);
+        const {axis,kind}=positionFields[i];
+        if(layerKeyboardMove){
+          const nearCenter=Math.abs((.5-layerCenter(kind,axis))*100)<=1.5;
+          setSmartGuides(axis==="x"&&nearCenter,axis==="y"&&nearCenter);
+          clearTimeout(smartGuideHideTimer);smartGuideHideTimer=setTimeout(hideSmartGuides,600);
+        }else{
+          const result=snapLayerAxis(kind,axis);
+          setSmartGuides(axis==="x"&&result.snapped,axis==="y"&&result.snapped);
+        }
       }
       if(i==="resolution")applyResolutionPreset();
       if(i==="resolutionW"||i==="resolutionH")$("resolution").value="custom";
@@ -966,16 +1138,19 @@ function preview(){
       $(i).addEventListener("blur",hideSmartGuides);
     }
   });
-function persistSavedGradients(next,selectedName){
+function persistSavedGradients(next,selectedBarName=$("savedGradient").value,selectedTextName=$("textSavedGradient").value){
   try{
     localStorage.setItem(savedGradientKey,JSON.stringify(next));
-    savedGradients=next;renderSavedGradients(selectedName);return true;
+    savedGradients=next;renderSavedGradients(selectedBarName,selectedTextName);return true;
   }catch(error){
     alert("그라데이션을 저장하지 못했습니다: "+error.message);return false;
   }
 }
 function activateCustomGradient(){
-  $("useGradient").checked=true;syncGradientEditor();syncBarColorField();
+  $("usebar").checked=false;$("useGradient").checked=true;syncBarModes();syncGradientEditor();syncBarColorField();
+}
+function activateTextGradient(){
+  $("useTextGradient").checked=true;syncTextGradientEditor();syncTextColorField();
 }
 function setGradientAngleFromPointer(event){
   const wheel=$("gradientAngleWheel"),rect=wheel.getBoundingClientRect();
@@ -990,6 +1165,14 @@ $("gradientBar").addEventListener("click",e=>{
   const nearest=gradientStops.reduce((best,stop,index)=>Math.abs(stop.position-position)<Math.abs(gradientStops[best].position-position)?index:best,0);
   gradientStops.push({color:gradientStops[nearest].color,alpha:gradientStops[nearest].alpha,position});
   selectedGradientStop=gradientStops.length-1;renderGradientEditor();activateCustomGradient();persistSlideSettings();preview();recordUndo();
+});
+$("textGradientBar").addEventListener("click",e=>{
+  if(e.target!==$("textGradientBar"))return;
+  const rect=$("textGradientBar").getBoundingClientRect();
+  const position=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+  const nearest=textGradientStops.reduce((best,stop,index)=>Math.abs(stop.position-position)<Math.abs(textGradientStops[best].position-position)?index:best,0);
+  textGradientStops.push({color:textGradientStops[nearest].color,alpha:textGradientStops[nearest].alpha,position});
+  selectedTextGradientStop=textGradientStops.length-1;renderTextGradientEditor();activateTextGradient();persistSlideSettings();preview();recordUndo();
 });
 $("gradientPins").addEventListener("pointerdown",e=>{
   const pin=e.target.closest(".gradient-stop-pin");if(!pin)return;
@@ -1017,6 +1200,32 @@ $("gradientPins").addEventListener("pointerdown",e=>{
   window.addEventListener("pointermove",move);
   window.addEventListener("pointerup",finish,{once:true});
 });
+$("textGradientPins").addEventListener("pointerdown",e=>{
+  const pin=e.target.closest(".gradient-stop-pin");if(!pin)return;
+  e.preventDefault();e.stopPropagation();
+  selectedTextGradientStop=Number(pin.dataset.index);renderTextGradientEditor();
+  const bar=$("textGradientBar"),rect=bar.getBoundingClientRect(),editor=$("textGradientEditor");
+  let changed=false,removeStop=false;
+  const move=ev=>{
+    const position=Math.max(0,Math.min(100,(ev.clientX-rect.left)/rect.width*100));
+    removeStop=ev.clientY>rect.bottom+18&&textGradientStops.length>2;
+    editor.classList.toggle("dragging-delete",removeStop);
+    if(removeStop)return;
+    textGradientStops[selectedTextGradientStop].position=position;
+    changed=true;renderTextGradientEditor();activateTextGradient();schedulePreview();
+  };
+  const finish=()=>{
+    window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);
+    editor.classList.remove("dragging-delete");
+    if(removeStop&&textGradientStops.length>2){
+      textGradientStops.splice(selectedTextGradientStop,1);
+      selectedTextGradientStop=Math.max(0,selectedTextGradientStop-1);changed=true;
+    }
+    if(changed){renderTextGradientEditor();activateTextGradient();persistSlideSettings();preview();recordUndo()}
+  };
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",finish,{once:true});
+});
 $("selectedStopColor").addEventListener("input",()=>{
   gradientStops[selectedGradientStop].color=$("selectedStopColor").value.toUpperCase();
   activateCustomGradient();renderGradientEditor();schedulePreview();
@@ -1033,6 +1242,22 @@ $("deleteSelectedStop").onclick=()=>{
   gradientStops.splice(selectedGradientStop,1);selectedGradientStop=Math.max(0,selectedGradientStop-1);
   activateCustomGradient();renderGradientEditor();persistSlideSettings();preview();recordUndo();
 };
+$("textSelectedStopColor").addEventListener("input",()=>{
+  textGradientStops[selectedTextGradientStop].color=$("textSelectedStopColor").value.toUpperCase();
+  activateTextGradient();renderTextGradientEditor();schedulePreview();
+});
+$("textSelectedStopColor").addEventListener("change",()=>{persistSlideSettings();preview();recordUndo()});
+$("textSelectedStopAlpha").addEventListener("input",()=>{
+  const alpha=+$("textSelectedStopAlpha").value;
+  textGradientStops[selectedTextGradientStop].alpha=alpha;$("textStopAlphaValue").textContent=`${alpha}%`;
+  activateTextGradient();renderTextGradientEditor();schedulePreview();
+});
+$("textSelectedStopAlpha").addEventListener("change",()=>{persistSlideSettings();preview();recordUndo()});
+$("textDeleteSelectedStop").onclick=()=>{
+  if(textGradientStops.length<=2)return;
+  textGradientStops.splice(selectedTextGradientStop,1);selectedTextGradientStop=Math.max(0,selectedTextGradientStop-1);
+  activateTextGradient();renderTextGradientEditor();persistSlideSettings();preview();recordUndo();
+};
 $("gradientAngleWheel").addEventListener("pointerdown",e=>{
   e.preventDefault();setGradientAngleFromPointer(e);
   const move=ev=>setGradientAngleFromPointer(ev);
@@ -1046,6 +1271,26 @@ $("gradientAngleWheel").addEventListener("keydown",e=>{
   $("barGradientAngle").value=String(Math.max(0,Math.min(360,(+$("barGradientAngle").value||0)+delta)));
   activateCustomGradient();renderGradientEditor();persistSlideSettings();preview();recordUndo();
 });
+$("textGradientAngleWheel").addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  const update=ev=>{
+    const wheel=$("textGradientAngleWheel"),rect=wheel.getBoundingClientRect();
+    const angle=(Math.atan2(ev.clientY-(rect.top+rect.height/2),ev.clientX-(rect.left+rect.width/2))*180/Math.PI+90+360)%360;
+    $("textGradientAngle").value=String(Math.round(angle));
+    renderTextGradientEditor();activateTextGradient();schedulePreview();
+  };
+  update(e);
+  const move=ev=>update(ev);
+  const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);persistSlideSettings();preview();recordUndo()};
+  window.addEventListener("pointermove",move);window.addEventListener("pointerup",finish,{once:true});
+});
+$("textGradientAngleWheel").addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+  e.preventDefault();
+  const delta=e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:1;
+  $("textGradientAngle").value=String(Math.max(0,Math.min(360,(+$("textGradientAngle").value||0)+delta)));
+  activateTextGradient();renderTextGradientEditor();persistSlideSettings();preview();recordUndo();
+});
 $("addGradientStop").onclick=()=>{
   const stops=readGradientStops();
   let gap=0,position=50,color="#FFFFFF",alpha=100;
@@ -1056,11 +1301,27 @@ $("addGradientStop").onclick=()=>{
   if(gap<2){alert("색상 위치 사이에 더 추가할 공간이 없습니다.");return}
   stops.push({color,alpha,position});renderGradientStops(stops,stops.length-1);activateCustomGradient();persistSlideSettings();preview();recordUndo();
 };
+$("textAddGradientStop").onclick=()=>{
+  const stops=readTextGradientStops();
+  let gap=0,position=50,color="#FFFFFF",alpha=100;
+  for(let i=1;i<stops.length;i++){
+    const currentGap=stops[i].position-stops[i-1].position;
+    if(currentGap>gap){gap=currentGap;position=(stops[i].position+stops[i-1].position)/2;color=mixColors(stops[i-1].color,stops[i].color);alpha=(stops[i-1].alpha+stops[i].alpha)/2}
+  }
+  if(gap<2){alert("색상 위치 사이에 더 추가할 공간이 없습니다.");return}
+  stops.push({color,alpha,position});renderTextGradientStops(stops,stops.length-1);activateTextGradient();persistSlideSettings();preview();recordUndo();
+};
 $("savedGradient").onchange=()=>{
   $("deleteGradient").disabled=!$("savedGradient").value;
   const saved=savedGradients.find(item=>item.name===$("savedGradient").value);if(!saved)return;
-  $("useGradient").checked=true;$("barGradientAngle").value=String(saved.angle);$("gradientName").value=saved.name;
-  renderGradientStops(saved.stops);syncGradientEditor();syncBarColorField();persistSlideSettings();preview();recordUndo();
+  $("usebar").checked=false;$("useGradient").checked=true;$("barGradientAngle").value=String(saved.angle);$("gradientName").value=saved.name;
+  renderGradientStops(saved.stops);syncGradientEditor();syncBarModes();syncBarColorField();persistSlideSettings();preview();recordUndo();
+};
+$("textSavedGradient").onchange=()=>{
+  $("textDeleteGradient").disabled=!$("textSavedGradient").value;
+  const saved=savedGradients.find(item=>item.name===$("textSavedGradient").value);if(!saved)return;
+  $("useTextGradient").checked=true;$("textGradientAngle").value=String(saved.angle);$("textGradientName").value=saved.name;
+  renderTextGradientStops(saved.stops);syncTextGradientEditor();syncTextColorField();persistSlideSettings();preview();recordUndo();
 };
 $("saveGradient").onclick=()=>{
   const name=$("gradientName").value.trim();if(!name){alert("저장할 그라데이션 이름을 입력하세요.");$("gradientName").focus();return}
@@ -1069,12 +1330,28 @@ $("saveGradient").onclick=()=>{
   if(existing>=0&&!confirm(`'${name}' 그라데이션을 덮어쓸까요?`))return;
   const next=[...savedGradients];
   if(existing>=0)next[existing]=gradient;else next.push(gradient);
-  if(persistSavedGradients(next,name)){ $("useGradient").checked=true;syncGradientEditor();syncBarColorField();persistSlideSettings();preview();recordUndo() }
+  if(persistSavedGradients(next,name)){ $("usebar").checked=false;$("useGradient").checked=true;syncGradientEditor();syncBarModes();syncBarColorField();persistSlideSettings();preview();recordUndo() }
 };
 $("deleteGradient").onclick=()=>{
   const name=$("savedGradient").value;if(!name)return;
   if(!confirm(`'${name}' 저장 그라데이션을 삭제할까요?`))return;
   if(persistSavedGradients(savedGradients.filter(item=>item.name!==name),""))renderSavedGradients("");
+};
+$("textSaveGradient").onclick=()=>{
+  const name=$("textGradientName").value.trim();if(!name){alert("저장할 그라데이션 이름을 입력하세요.");$("textGradientName").focus();return}
+  const gradient={name,angle:Math.max(0,Math.min(360,+$("textGradientAngle").value||0)),stops:readTextGradientStops()};
+  const existing=savedGradients.findIndex(item=>item.name===name);
+  if(existing>=0&&!confirm(`'${name}' 그라데이션을 덮어쓸까요?`))return;
+  const next=[...savedGradients];
+  if(existing>=0)next[existing]=gradient;else next.push(gradient);
+  if(persistSavedGradients(next,$("savedGradient").value,name)){
+    $("useTextGradient").checked=true;syncTextGradientEditor();syncTextColorField();persistSlideSettings();preview();recordUndo();
+  }
+};
+$("textDeleteGradient").onclick=()=>{
+  const name=$("textSavedGradient").value;if(!name)return;
+  if(!confirm(`'${name}' 저장 그라데이션을 삭제할까요?`))return;
+  if(persistSavedGradients(savedGradients.filter(item=>item.name!==name),$("savedGradient").value,""))renderSavedGradients($("savedGradient").value,"");
 };
 $("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
 $("nx").onclick=()=>{cur=cur+1;preview()};
@@ -1089,7 +1366,7 @@ $("resetSlide").onclick=()=>{
 };
 addEventListener("resize",preview);
 function syncBarColorField(){
-  $("barColorField").hidden=!!barimgData||$("barStyle").value!=="solid"||$("useGradient").checked;
+  $("barColorField").hidden=!!barimgData||$("useGradient").checked;
 }
 $("sourceImg").onchange=e=>{
   const file=e.target.files[0];if(!file)return;
@@ -1171,30 +1448,10 @@ function loadLib(){
     })();
   });
 }
-const storedDownloadMode=localStorage.getItem("downloadMode");
-let selectedDownloadMode=storedDownloadMode==="drive"?"drive":"downloads";
-function askDownloadMode(){
-  return new Promise(resolve=>{
-    $("downloadMode").value=selectedDownloadMode;
-    $("downloadConfirm").onclick=()=>{
-      selectedDownloadMode=$("downloadMode").value;
-      try{localStorage.setItem("downloadMode",selectedDownloadMode)}catch(e){}
-      $("downloadChoice").close();
-      resolve(selectedDownloadMode);
-    };
-    $("downloadCancel").onclick=()=>{
-      $("downloadChoice").close();
-      resolve(null);
-    };
-    $("downloadChoice").showModal();
-  });
-}
-async function saveBlob(blob,name){
-  const mode=await askDownloadMode();
-  if(!mode)return false;
-  if(window.appAPI){
-    const bytes=await blob.arrayBuffer();
-    const result=await window.appAPI.savePptx({name,bytes:Array.from(new Uint8Array(bytes)),mode});
+async function saveBlob(blob,name,format){
+  if(window.appAPI?.saveExportFile){
+    const bytes=new Uint8Array(await blob.arrayBuffer());
+    const result=await window.appAPI.saveExportFile({name,format,bytes});
     return !!result.saved;
   }
   const a=document.createElement("a");
@@ -1238,59 +1495,263 @@ function buildPptx(songs,docTitle){
         const s=pptx.addSlide();
         if(imgData)s.addImage({data:imgData,x:0,y:0,w:W,h:H});
         else s.background={color:hex($("bg").value)};
-        if($("usebar").checked){
+        const addBar=()=>{
+          if(!$("usebar").checked&&!$("useGradient").checked)return;
           const bx=bg.l*W,by=bg.t*H,bw=bg.w*W,bh=bg.h*H,rotate=+$("br").value||0;
           if(barimgData)s.addImage({data:barimgData,x:bx,y:by,w:bw,h:bh,transparency:100-(+$("op").value),rotate});
           else if(barStyleData())s.addImage({data:barStyleData(),x:bx,y:by,w:bw,h:bh,transparency:100-(+$("op").value),rotate});
           else s.addShape(pptx.ShapeType.rect,{x:bx,y:by,w:bw,h:bh,rotate,
             line:{color:hex($("barc").value),transparency:100},
             fill:{color:hex($("barc").value),transparency:100-(+$("op").value)}});
-        }
-        const textScale=(+$("txh").value||100)/100,textWidth=(+$("txw").value||100)/100;
-        const ox=(+$("txx").value||0)/100,oy=(+$("txy").value||0)/100;
-        const opt={x:tg.l*W+ox*W,y:tg.t*H+oy*H,w:tg.w*W*textWidth,h:tg.h*H,fontFace:font,fontSize:autoSize(sl.lines,size)*textScale,
-          bold:$("bold").checked,italic:$("italic").checked,charSpacing:+$("ls").value||0,...($("ul").checked?{underline:{style:"sng"}}:{}),...($("st").checked?{strike:"sngStrike"}:{}),color:hex($("color").value),
-          align:tg.align,valign:"middle",margin:14,...o};
-        s.addText(sl.lines.join("\n"),opt);
+        };
+        const addText=()=>{
+          const textScale=(+$("txh").value||100)/100,textWidth=(+$("txw").value||100)/100;
+          const ox=(+$("txx").value||0)/100,oy=(+$("txy").value||0)/100;
+          const textColor=$("useTextGradient").checked?readTextGradientStops()[0].color:$("color").value;
+          const opt={x:tg.l*W+ox*W,y:tg.t*H+oy*H,w:tg.w*W*textWidth,h:tg.h*H,fontFace:font,fontSize:autoSize(sl.lines,size)*textScale,
+            bold:$("bold").checked,italic:$("italic").checked,charSpacing:+$("ls").value||0,...($("ul").checked?{underline:{style:"sng"}}:{}),...($("st").checked?{strike:"sngStrike"}:{}),color:hex(textColor),
+            align:tg.align,valign:"middle",margin:14,...o};
+          s.addText(sl.lines.join("\n"),opt);
+        };
+        layerOrder.forEach(layer=>layer==="bar"?addBar():addText());
       });
     });
   }finally{applySlideStyle(activeStyle)}
   return pptx;
 }
 const safe=n=>(n.replace(/[\\/:*?"<>|]/g,"").trim()||"찬양");
+function collectExportSongs(){
+  const songs=Q.slice(),title=$("title").value.trim(),lyrics=$("lyrics").value.trim();
+  if(lyrics){
+    const current={title:title||"제목없음",lyrics};
+    const index=editIdx!==null?editIdx:(title?songs.findIndex(song=>song.title===title):-1);
+    if(index>=0)songs[index]=current;else songs.push(current);
+  }
+  return songs;
+}
+function collectExportPages(songs){
+  const pages=[],activeStyle=captureSlideStyle(),sharedStyle=globalSlideSettings||activeStyle;
+  const addBlank=()=>pages.push({blank:true,songTitle:"빈 슬라이드",slide:{lines:[]}});
+  try{
+    if($("blankSlide").checked)addBlank();
+    songs.forEach((song,songIndex)=>{
+      if($("blankSlide").checked&&songIndex>0)addBlank();
+      slidesFor(song.title,song.lyrics,$("tsl").checked).forEach(slide=>{
+        applySlideStyle(slideEditScope==="single"?(slideOverrides[slide.key]||sharedStyle):sharedStyle);
+        pages.push({blank:false,songTitle:song.title,slide,style:captureSlideStyle()});
+      });
+    });
+  }finally{applySlideStyle(activeStyle)}
+  return pages;
+}
+const exportImageCache=new Map();
+function loadExportImage(source){
+  if(exportImageCache.has(source))return exportImageCache.get(source);
+  const promise=new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error("슬라이드에 포함된 이미지를 불러오지 못했습니다."));
+    image.src=source;
+  });
+  exportImageCache.set(source,promise);
+  promise.catch(()=>exportImageCache.delete(source));
+  return promise;
+}
+function drawCover(ctx,image,x,y,width,height){
+  const scale=Math.max(width/image.width,height/image.height);
+  const drawnWidth=image.width*scale,drawnHeight=image.height*scale;
+  ctx.drawImage(image,x+(width-drawnWidth)/2,y+(height-drawnHeight)/2,drawnWidth,drawnHeight);
+}
+async function renderExportPage(page,width,height){
+  if(page.style)applySlideStyle(page.style);
+  const canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d",{alpha:false});
+  if(!ctx)throw new Error("내보내기용 캔버스를 만들지 못했습니다.");
+  ctx.fillStyle=$("bg").value;ctx.fillRect(0,0,width,height);
+  if(!page.blank&&imgData)drawCover(ctx,await loadExportImage(imgData),0,0,width,height);
+  if(!page.blank){
+    const bar=barGeo(),text=textGeo(),order=layerOrder.slice();
+    const drawBar=async()=>{
+      if(!$("usebar").checked&&!$("useGradient").checked)return;
+      const x=bar.l*width,y=bar.t*height,w=bar.w*width,h=bar.h*height;
+      ctx.save();ctx.globalAlpha=(+$("op").value||0)/100;
+      ctx.translate(x+w/2,y+h/2);ctx.rotate((+$("br").value||0)*Math.PI/180);
+      if(barimgData)drawCover(ctx,await loadExportImage(barimgData),-w/2,-h/2,w,h);
+      else if(barStyleData()){
+        const image=await loadExportImage(barStyleData());
+        ctx.drawImage(image,-w/2,-h/2,w,h);
+      }else{
+        ctx.fillStyle=$("barc").value;ctx.fillRect(-w/2,-h/2,w,h);
+      }
+      ctx.restore();
+    };
+    const drawText=()=>{
+      const lines=page.slide.lines||[];
+      if(!lines.length)return;
+      const k=width/960,boxX=(text.l+(+$("txx").value||0)/100)*width,boxY=(text.t+(+$("txy").value||0)/100)*height;
+      const boxW=text.w*width,boxH=text.h*height,fontSize=autoSize(lines,+$("size").value||54)*k;
+      const padding=14*k,contentWidth=Math.max(1,boxW-padding*2),lineHeight=fontSize*1.3;
+      ctx.save();
+      ctx.translate(boxX+boxW/2,boxY+boxH/2);
+      ctx.rotate((+$("txr").value||0)*Math.PI/180);
+      ctx.scale((+$("txw").value||100)/100,(+$("txh").value||100)/100);
+      ctx.font=`${$("italic").checked?"italic ":""}${$("bold").checked?"700":"400"} ${fontSize}px ${fcss()}`;
+      ctx.textAlign=text.align;ctx.textBaseline="middle";
+      try{ctx.letterSpacing=`${(+$("ls").value||0)*k}px`}catch(error){console.warn("Canvas letter spacing is unavailable.",error)}
+      if($("shd").checked){
+        const rgb=$("sc").value.match(/\w\w/g).map(value=>parseInt(value,16));
+        const angle=(+$("sa").value||0)*Math.PI/180,scale=k*1.3,distance=(+$("sd").value||0)*scale;
+        ctx.shadowColor=`rgba(${rgb.join(",")},${(+$("so").value||0)/100})`;
+        ctx.shadowBlur=(+$("sb").value||0)*scale;
+        ctx.shadowOffsetX=Math.cos(angle)*distance;ctx.shadowOffsetY=Math.sin(angle)*distance;
+      }
+      const anchor=text.align==="left"?-boxW/2+padding:text.align==="right"?boxW/2-padding:0;
+      const firstY=-(lines.length-1)*lineHeight/2;
+      let textFill=$("color").value;
+      if($("useTextGradient").checked){
+        const angle=((+$("textGradientAngle").value||0)-90)*Math.PI/180;
+        const halfLength=(Math.abs(boxW*Math.cos(angle))+Math.abs(boxH*Math.sin(angle)))/2;
+        const dx=Math.cos(angle)*halfLength,dy=Math.sin(angle)*halfLength;
+        textFill=ctx.createLinearGradient(-dx,-dy,dx,dy);
+        readTextGradientStops().forEach(stop=>textFill.addColorStop(stop.position/100,rgbaForStop(stop)));
+      }
+      lines.forEach((line,index)=>{
+        const y=firstY+index*lineHeight;
+        if($("outl").checked){
+          ctx.strokeStyle=$("oc").value;ctx.lineWidth=(+$("ow").value||2)*k*2.4;ctx.lineJoin="round";
+          ctx.strokeText(line,anchor,y,contentWidth);
+        }
+        ctx.fillStyle=textFill;ctx.fillText(line,anchor,y,contentWidth);
+        const lineWidth=Math.min(contentWidth,ctx.measureText(line).width);
+        const left=text.align==="left"?anchor:text.align==="right"?anchor-lineWidth:anchor-lineWidth/2;
+        ctx.strokeStyle=$("color").value;ctx.lineWidth=Math.max(1,fontSize/24);
+        if($("ul").checked){ctx.beginPath();ctx.moveTo(left,y+fontSize*.48);ctx.lineTo(left+lineWidth,y+fontSize*.48);ctx.stroke()}
+        if($("st").checked){ctx.beginPath();ctx.moveTo(left,y+fontSize*.08);ctx.lineTo(left+lineWidth,y+fontSize*.08);ctx.stroke()}
+      });
+      ctx.restore();
+    };
+    for(const layer of order){
+      if(layer==="bar")await drawBar();else drawText();
+    }
+  }
+  return canvas;
+}
+function canvasToBlob(canvas,type,quality){
+  return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("이미지 인코딩에 실패했습니다.")),type,quality));
+}
+function exportText(songs,format){
+  const groups=songs.map(song=>{
+    const slides=slidesFor(song.title,song.lyrics,false).map(slide=>slide.lines.join("\n")).filter(Boolean);
+    const body=slides.join("\n\n");
+    return format==="holysoft"?`[곡 제목]\n${song.title}${body?`\n\n${body}`:""}`:`${song.title}${body?`\n\n${body}`:""}`;
+  });
+  return groups.join("\n\n\n").replace(/\n/g,"\r\n");
+}
+async function exportPngPages(pages,width,height){
+  let token=null,folderHandle=null;
+  if(window.appAPI?.choosePngFolder){
+    const chosen=await window.appAPI.choosePngFolder();
+    if(chosen.canceled)return false;
+    token=chosen.token;
+  }else if(window.showDirectoryPicker){
+    folderHandle=await window.showDirectoryPicker({mode:"readwrite"});
+  }else{
+    throw new Error("PNG 폴더 내보내기는 데스크톱 앱 또는 폴더 선택을 지원하는 브라우저에서 사용할 수 있습니다.");
+  }
+  let completed=false;
+  try{
+    for(let index=0;index<pages.length;index++){
+      const page=pages[index],canvas=await renderExportPage(page,width,height);
+      try{
+        const blob=await canvasToBlob(canvas,"image/png");
+        const title=page.blank?"빈슬라이드":safe(page.songTitle||"슬라이드");
+        const fileName=`${String(index+1).padStart(3,"0")}_${title}.png`;
+        if(token)await window.appAPI.writeExportImage({token,fileName,bytes:new Uint8Array(await blob.arrayBuffer())});
+        else{
+          const handle=await folderHandle.getFileHandle(fileName,{create:true}),writer=await handle.createWritable();
+          await writer.write(blob);await writer.close();
+        }
+        $("make").textContent=`PNG ${index+1}/${pages.length}`;
+      }finally{
+        canvas.width=0;canvas.height=0;
+      }
+    }
+    if(token)await window.appAPI.finishPngExport(token);
+    completed=true;return true;
+  }finally{
+    if(token&&!completed)await window.appAPI.finishPngExport(token);
+  }
+}
+async function exportPdfPages(pages,width,height,name){
+  if(!window.appAPI?.beginPdfExport)throw new Error("PDF 내보내기는 Canticle 데스크톱 앱에서 사용할 수 있습니다.");
+  const job=await window.appAPI.beginPdfExport({name,width,height});
+  if(job.canceled)return false;
+  let finished=false;
+  try{
+    for(let index=0;index<pages.length;index++){
+      const canvas=await renderExportPage(pages[index],width,height);
+      try{
+        const blob=await canvasToBlob(canvas,"image/jpeg",.98);
+        await window.appAPI.writePdfPage({token:job.token,bytes:new Uint8Array(await blob.arrayBuffer())});
+        $("make").textContent=`PDF ${index+1}/${pages.length}`;
+      }finally{
+        canvas.width=0;canvas.height=0;
+      }
+    }
+    const result=await window.appAPI.finishPdfExport(job.token);
+    finished=true;return !!result.saved;
+  }finally{
+    if(!finished)await window.appAPI.cancelPdfExport(job.token);
+  }
+}
 $("make").onclick=async()=>{
   const btn=$("make");
-  const songs=Q.slice(),t=$("title").value.trim(),l=$("lyrics").value.trim();
-  if(l){
-    const cs={title:t||"제목없음",lyrics:l};
-    const i=editIdx!==null?editIdx:(t?songs.findIndex(s=>s.title===t):-1);
-    if(i>=0)songs[i]=cs;else songs.push(cs);
-  }
+  const format=$("exportFormat").value,songs=collectExportSongs();
   if(!songs.length){alert("가사를 입력하거나 곡을 추가하세요.");return}
   const dup=[];
   songs.forEach((s,i)=>songs.forEach((o,j)=>{if(j>i&&norm(s.lyrics)===norm(o.lyrics))dup.push(`'${s.title}' = '${o.title}'`)}));
-  if(dup.length&&!confirm("가사가 똑같은 곡이 있습니다.\n"+dup.join("\n")+"\n그래도 PPT를 만들까요?"))return;
-  btn.disabled=true;btn.textContent="만드는 중...";
+  if(dup.length&&!confirm("가사가 똑같은 곡이 있습니다.\n"+dup.join("\n")+"\n그래도 계속할까요?"))return;
+  btn.disabled=true;btn.textContent="내보내는 중...";
   try{
-    if(!(await loadLib()))throw new Error("PPT 부품을 인터넷에서 불러오지 못했습니다. 인터넷 연결이나 광고 차단 프로그램을 확인하세요.");
-    if($("out").value==="sep"&&songs.length>1){
-      for(const s of songs){
-        const saved=await saveBlob(await buildPptx([s],s.title).write({outputType:"blob"}),safe(s.title)+".pptx");
-        if(!saved)throw new Error("__CANCELLED__");
-        await new Promise(r=>setTimeout(r,700));
-      }
-      alert(`PPT ${songs.length}개를 만들었습니다. 다운로드 폴더를 확인하세요.\n(여러 파일 다운로드 허용을 물으면 '허용'을 누르세요.)`);
-    }else{
-      const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
-      const name=songs.length===1?safe(songs[0].title):"예배찬양_"+ymd;
-      const saved=await saveBlob(await buildPptx(songs,name).write({outputType:"blob"}),name+".pptx");
-      if(!saved)throw new Error("__CANCELLED__");
-      alert(`PPT를 만들었습니다 (곡 ${songs.length}개).\n파일 이름: ${name}.pptx`);
+    const date=new Date(),ymd=date.getFullYear()+String(date.getMonth()+1).padStart(2,"0")+String(date.getDate()).padStart(2,"0");
+    const name=songs.length===1?safe(songs[0].title):"예배찬양_"+ymd;
+    let saved=false;
+    if(format==="live"){
+      const pages=collectExportPages(songs);
+      if(!pages.length)throw new Error("송출할 슬라이드가 없습니다.");
+      openLiveOutput(pages);
+      return;
     }
+    if(format==="pptx"){
+      if(!(await loadLib()))throw new Error("PPT 부품을 인터넷에서 불러오지 못했습니다. 인터넷 연결이나 광고 차단 프로그램을 확인하세요.");
+      if($("out").value==="sep"&&songs.length>1){
+        for(let index=0;index<songs.length;index++){
+          btn.textContent=`PPT ${index+1}/${songs.length}`;
+          const song=songs[index];
+          saved=await saveBlob(await buildPptx([song],song.title).write({outputType:"blob"}),safe(song.title)+".pptx","pptx");
+          if(!saved)throw new Error("__CANCELLED__");
+        }
+      }else{
+        saved=await saveBlob(await buildPptx(songs,name).write({outputType:"blob"}),name+".pptx","pptx");
+      }
+    }else if(format==="propresenter"||format==="holysoft"){
+      const text=exportText(songs,format),blob=new Blob(["\uFEFF",text],{type:"text/plain;charset=utf-8"});
+      saved=await saveBlob(blob,`${name}.txt`,format);
+    }else{
+      const {width,height}=resolutionSize(),pages=collectExportPages(songs);
+      if(!pages.length)throw new Error("내보낼 슬라이드가 없습니다.");
+      if(format==="png")saved=await exportPngPages(pages,width,height);
+      else if(format==="pdf")saved=await exportPdfPages(pages,width,height,`${name}.pdf`);
+      else throw new Error("선택한 내보내기 형식을 지원하지 않습니다.");
+    }
+    if(!saved)throw new Error("__CANCELLED__");
+    const labels={pptx:"PowerPoint",propresenter:"ProPresenter 텍스트",holysoft:"HolySoft / OpenLP 텍스트",png:"PNG 이미지",pdf:"PDF"};
+    alert(`${labels[format]||"파일"} 내보내기를 완료했습니다.${format==="pptx"?` (곡 ${songs.length}개)`:""}`);
   }catch(e){
     if(e&&e.message==="__CANCELLED__")return;
-    console.error(e);alert("PPT를 만들지 못했습니다.\n원인: "+(e&&e.message?e.message:e));
-  }finally{btn.disabled=false;btn.textContent="PPT 만들기"}
+    console.error(e);alert("내보내기를 완료하지 못했습니다.\n원인: "+(e&&e.message?e.message:e));
+  }finally{btn.disabled=false;btn.textContent="내보내기"}
 };
 
 /* 탭 / 안내창 / 화살표 키 */
@@ -1328,16 +1789,33 @@ $("outimg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new File
   r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1280/im.width);
     c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     outCustom=c.toDataURL("image/jpeg",.8);try{localStorage.setItem("outCustom",outCustom)}catch(x){}preview()};im.src=r.result};r.readAsDataURL(f)};
-let stageOn=false;
-function paintStage(){if(!stageOn)return;const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
-  if(cur>=L.length)cur=Math.max(0,L.length-1);const v=$("stageview");paint(v,L[cur],v.clientWidth||960,true)}
-function openStage(){stageOn=true;$("stage").style.display="flex";paintStage();
+let stageOn=false,liveExportPages=null,stageSlideIndex=0;
+function paintStage(){
+  if(!stageOn)return;
+  const v=$("stageview");
+  if(liveExportPages){
+    const page=liveExportPages[stageSlideIndex],activeStyle=captureSlideStyle();
+    if(page?.style)applySlideStyle(page.style);
+    if(page?.blank){v.innerHTML="";v.style.backgroundColor="#1a1a1a";v.style.backgroundImage=`url("${outSrc()}")`}
+    else paint(v,page?.slide,v.clientWidth||960,true);
+    applySlideStyle(activeStyle);return;
+  }
+  const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
+  if(cur>=L.length)cur=Math.max(0,L.length-1);
+  paint(v,L[cur],v.clientWidth||960,true);
+}
+function openLiveOutput(pages){
+  liveExportPages=pages;stageSlideIndex=0;stageOn=true;$("stage").style.display="flex";paintStage();
+  try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(error){console.error("전체 화면을 시작하지 못했습니다.",error)}
+}
+function openStage(){liveExportPages=null;stageOn=true;$("stage").style.display="flex";paintStage();
   try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-function closeStage(){stageOn=false;$("stage").style.display="none";try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+function closeStage(){stageOn=false;liveExportPages=null;$("stage").style.display="none";try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 $("fs").onclick=openStage;$("stageX").onclick=e=>{e.stopPropagation();closeStage()};
 function advancePreview(e){
   if(suppressNextPreviewClick){suppressNextPreviewClick=false;e.preventDefault();e.stopPropagation();return}
-  cur++;preview();
+  if(liveExportPages){stageSlideIndex=Math.min(liveExportPages.length-1,stageSlideIndex+1);paintStage()}
+  else{cur++;preview()}
 }
 $("stageview").onclick=advancePreview;
 $("prev").onclick=e=>{if(view==="out")advancePreview(e)};
@@ -1382,9 +1860,11 @@ function showUpdateProgress(type,data){
     $("updateProgressDetail").textContent=`백그라운드에서 업데이트를 다운로드하고 있습니다.${sizes}`;
     bar.value=percent;
   }else if(type==="ready"){
-    $("updateProgressTitle").textContent="업데이트 설치 중";
+    $("updateProgressTitle").textContent=data.installOnQuit?"업데이트 준비 완료":"업데이트 설치 중";
     $("updateProgressPercent").textContent="100%";
-    $("updateProgressDetail").textContent="자동 설치 후 Canticle이 다시 시작됩니다.";
+    $("updateProgressDetail").textContent=data.installOnQuit
+      ?"업데이트를 준비했습니다. Canticle을 종료하면 설치됩니다."
+      :"자동 설치 후 Canticle이 다시 시작됩니다.";
     bar.value=100;
   }else if(type==="none"){
     $("updateProgressTitle").textContent="최신 버전입니다";
@@ -1392,6 +1872,11 @@ function showUpdateProgress(type,data){
     $("updateProgressDetail").textContent=data.version?`현재 사용 가능한 최신 버전은 v${data.version}입니다.`:"Canticle이 최신 버전입니다.";
     bar.value=100;
     setTimeout(()=>{if(sequence===updateMessageSequence)panel.hidden=true},4500);
+  }else if(type==="scheduled"){
+    $("updateProgressTitle").textContent="업데이트 예약됨";
+    $("updateProgressPercent").textContent="";
+    $("updateProgressDetail").textContent=data.message||"예약한 시간에 업데이트를 확인하고 다운로드합니다.";
+    bar.value=0;
   }else{
     $("updateProgressTitle").textContent="업데이트를 진행할 수 없습니다";
     $("updateProgressPercent").textContent="";
@@ -1412,9 +1897,24 @@ $("checkUpdate").onclick=async()=>{
 if(window.appAPI?.getUpdateNotes)window.appAPI.getUpdateNotes().then(r=>{
   renderUpdateNotes(r.notes,r.version);
 });
+function openUpdateChoice(data,manualSchedule){
+  const prompt=$("updateChoice"),notes=Array.isArray(data.notes)?data.notes:[];
+  $("updatePromptTitle").textContent=manualSchedule?"업데이트 예약":"새 업데이트를 사용할 수 있습니다";
+  $("updatePromptNotes").innerHTML=manualSchedule
+    ?"원하는 시간을 선택하세요. 해당 시각에 업데이트를 확인하고, 사용 가능한 버전이 있으면 자동으로 설치합니다."
+    +(data.version?`<br>새 버전: <b>v${esc(data.version)}</b>`:"")
+    :`새 버전: <b>v${esc(data.version||"")}</b>${notes.length?`<ul>${notes.map(note=>`<li>${esc(note)}</li>`).join("")}</ul>`:""}`;
+  const now=new Date(Date.now()+30*60*1000);
+  $("updateDate").value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+  $("updateTime").value=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  $("updateNow").hidden=!!manualSchedule;
+  $("updateLater").textContent=manualSchedule?"닫기":"나중에";
+  prompt.dataset.manualSchedule=manualSchedule?"true":"false";
+  if(!prompt.open)prompt.showModal();
+}
 if(window.appAPI?.onUpdateAvailable)window.appAPI.onUpdateAvailable(data=>{
   renderUpdateNotes(data.notes,data.version);
-  showUpdateProgress("downloading",{version:data.version,percent:0});
+  openUpdateChoice(data,false);
 });
 if(window.appAPI?.onUpdateProgress)window.appAPI.onUpdateProgress(data=>showUpdateProgress(data.type,data));
 if(window.appAPI?.onUpdateStatus)window.appAPI.onUpdateStatus(data=>{
@@ -1422,14 +1922,27 @@ if(window.appAPI?.onUpdateStatus)window.appAPI.onUpdateStatus(data=>{
   else if(data.type==="none")showUpdateProgress("none",data);
   else if(data.type==="error")showUpdateProgress("error",data);
 });
-$("updateSchedule").onclick=async()=>{
+$("updateNow").onclick=async()=>{
+  $("updateChoice").close();
+  if(!window.appAPI?.downloadUpdate){showUpdateProgress("error",{message:"앱 버전에서만 자동 업데이트를 사용할 수 있습니다."});return}
+  showUpdateProgress("downloading",{percent:0});
+  try{
+    const result=await window.appAPI.downloadUpdate();
+    if(!result.started&&!/이미 진행 중/.test(result.message||""))showUpdateProgress("error",{message:result.message});
+  }catch(error){showUpdateProgress("error",{message:error.message})}
+};
+$("updateLater").onclick=()=>$("updateChoice").close();
+$("updateScheduleConfirm").onclick=async()=>{
   const date=$("updateDate").value,time=$("updateTime").value;
   if(!date||!time){alert("업데이트 날짜와 시간을 모두 선택하세요.");return}
   try{
-    if(window.appAPI?.scheduleUpdate)await window.appAPI.scheduleUpdate({date,time});
-    alert(`${date} ${time}에 업데이트를 확인합니다.`);
+    if(!window.appAPI?.scheduleUpdate)throw new Error("업데이트 예약은 Canticle 데스크톱 앱에서 사용할 수 있습니다.");
+    await window.appAPI.scheduleUpdate({date,time});
+    $("updateChoice").close();
+    showUpdateProgress("scheduled",{message:`${date} ${time}에 업데이트를 확인합니다.`});
   }catch(error){showUpdateProgress("error",{message:error.message})}
 };
+$("updateSchedule").onclick=()=>openUpdateChoice({},true);
 document.addEventListener("keydown",e=>{
   const input=e.target;
   if(e.ctrlKey||e.metaKey){
@@ -1475,16 +1988,26 @@ document.addEventListener("keydown",e=>{
 
 addEventListener("keydown",e=>{
   if(stageOn){if(e.key==="Escape")closeStage();
-    else if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();cur++;preview()}
-    else if(e.key==="ArrowLeft"||e.key==="PageUp"){cur=Math.max(0,cur-1);preview()}return}
+    else if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){
+      e.preventDefault();
+      if(liveExportPages){stageSlideIndex=Math.min(liveExportPages.length-1,stageSlideIndex+1);paintStage()}
+      else{cur++;preview()}
+    }else if(e.key==="ArrowLeft"||e.key==="PageUp"){
+      e.preventDefault();
+      if(liveExportPages){stageSlideIndex=Math.max(0,stageSlideIndex-1);paintStage()}
+      else{cur=Math.max(0,cur-1);preview()}
+    }return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$("guide").open)return;
   if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
   const ids=selectedLayer==="bar"?{x:"bx",y:"by"}:{x:"txx",y:"txy"};
   const axis=e.key==="ArrowLeft"||e.key==="ArrowRight"?"x":"y",field=$(ids[axis]);
   const delta=e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1;
-  field.value=String(Math.max(Number(field.min),Math.min(Number(field.max),(Number(field.value)||0)+delta)));
-  field.dispatchEvent(new Event("input",{bubbles:true}));
-  field.dispatchEvent(new Event("change",{bubbles:true}));
+  layerKeyboardMove=true;
+  try{
+    field.value=String(Math.max(Number(field.min),Math.min(Number(field.max),(Number(field.value)||0)+delta)));
+    field.dispatchEvent(new Event("input",{bubbles:true}));
+    field.dispatchEvent(new Event("change",{bubbles:true}));
+  }finally{layerKeyboardMove=false}
   e.preventDefault();
 });
 const splitterStateKey="canticle-panel-widths-v2";
@@ -1542,9 +2065,11 @@ applySplitterWidths(panelWidths,false);
 addEventListener("resize",()=>applySplitterWidths(panelWidths,false));
 buildFonts();$("font").value="맑은 고딕";
 renderGradientStops([{color:"#000000",position:0},{color:"#D1A84E",position:100}]);
-renderSavedGradients();syncGradientEditor();syncTextAlignButtons();updateSlideScopeButtons();
+renderGradientTemplateGallery("barGradientTemplates","bar");
+renderGradientTemplateGallery("textGradientTemplates","text");
+renderSavedGradients();syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();updateSlideScopeButtons();
 globalSlideSettings=captureSlideStyle();
-refresh();syncBarColorField();preview();lastUndoState=JSON.stringify(snapshotState());
+refresh();preview();lastUndoState=JSON.stringify(snapshotState());
 // 이전에 허용한 적이 있으면 내 컴퓨터 글꼴을 자동으로 읽어옴
 try{navigator.permissions.query({name:"local-fonts"}).then(s=>{if(s.state==="granted")loadLocal(false)}).catch(()=>{})}catch(e){}
 </script>
