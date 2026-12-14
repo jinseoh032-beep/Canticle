@@ -1,0 +1,50 @@
+{
+  "name": "canticle",
+  "version": "2.1.2",
+  "description": "Canticle 찬양 가사 PPT 제작 프로그램",
+  "main": "main.js",
+  "author": "익산장산교회 방송부",
+  "dependencies": {
+    "adm-zip": "^0.5.18",
+    "electron-updater": "^6.8.11"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist-portable": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "kr.co.jangsan.canticle",
+    "productName": "Canticle",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "jinseoh032-beep",
+        "repo": "Canticle"
+      }
+    ],
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "icon.png",
+      "icon.ico"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

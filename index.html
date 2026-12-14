@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Canticle - 찬양 가사 PPT 제작</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&family=Jua&family=Do+Hyeon&family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+:root{--bg:#0c1522;--p:#142033;--p2:#1b2b42;--ln:#2a3d58;--tx:#e8eef7;--mu:#8ea1ba;--ac:#e0a93b;--lb:#8fb4ea;--gold:#e0a93b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:var(--bg);color:var(--tx)}
+.top{height:52px;background:linear-gradient(90deg,#0f2038,#1a3a5e);border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;position:sticky;top:0;z-index:30}
+.brand{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand b{color:var(--gold)}
+.tact{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.tact a{color:#fff;text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:99px;background:var(--p2);white-space:nowrap}
+.tact a.yt{background:#e5322d}
+.tact button{padding:6px 12px;font-size:.85rem}
+.tact button.main{background:var(--ac);color:#1b1608;font-weight:700;padding:8px 16px;font-size:.9rem}
+.tact button.mail-btn{background:var(--p2);color:#fff;border:1px solid var(--ln);border-radius:99px;padding:6px 12px}
+.direct-select{outline:1px dashed rgba(255,255,255,.8);outline-offset:-3px}
+.resize-handle{position:absolute;width:10px;height:10px;right:-5px;bottom:-5px;background:var(--ac);border-radius:50%;display:none;cursor:nwse-resize}
+.direct-select .resize-handle{display:block}
+.app{display:grid;grid-template-columns:250px 150px minmax(0,1fr) 320px;height:calc(100vh - 52px)}
+.col{overflow-y:auto;padding:12px;min-width:0;background:var(--p)}
+.left{border-right:1px solid var(--ln)}.right{border-left:1px solid var(--ln)}
+.strip{background:#0f1a2b;padding:10px 6px;border-right:1px solid var(--ln)}
+.center{background:var(--bg);display:flex;flex-direction:column;overflow:hidden;padding:12px}
+.gridhead{font-size:.75rem;color:var(--mu);margin:0 0 8px 4px}
+.srow{display:flex;gap:5px;align-items:flex-start;padding:4px;border-radius:6px;cursor:pointer;margin-bottom:4px}
+.srow .num{font-size:.7rem;color:var(--mu);width:16px;text-align:right;padding-top:2px}
+.srow.on{background:rgba(224,169,59,.16)}.srow.on .num{color:var(--ac);font-weight:700}
+.thumb{position:relative;width:112px;aspect-ratio:16/9;background:#000 center/cover;border:2px solid var(--ln);border-radius:3px;overflow:hidden;flex:0 0 auto}
+.srow.on .thumb{border-color:var(--ac)}
+label{display:block;font-size:.78rem;color:var(--lb);margin:10px 0 4px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:8px;background:var(--p2);color:var(--tx);border:1px solid var(--ln);border-radius:6px;font:inherit;font-size:.9rem}
+select option,select optgroup{background:var(--p2);color:var(--tx)}
+textarea{height:190px;resize:vertical}
+.row{display:flex;gap:8px}.row>div{flex:1;min-width:0}
+input[type=color]{width:100%;height:36px;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:2px}
+input[type=file]{width:100%;font-size:.8rem;color:var(--mu)}
+input[type=range]{width:100%;accent-color:var(--ac)}
+button{padding:9px 14px;border:0;border-radius:6px;cursor:pointer;font:inherit;font-size:.88rem;background:var(--p2);color:var(--tx);border:1px solid var(--ln)}
+button:hover{border-color:var(--ac)}button:disabled{opacity:.6}
+button.add{background:var(--ac);border-color:var(--ac);color:#1b1608;font-weight:700;width:100%;margin-top:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chk{display:flex;gap:12px;margin-top:10px;font-size:.85rem;flex-wrap:wrap}.chk label{margin:0;color:var(--tx);display:flex;gap:5px;align-items:center}
+h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
+.sec{color:#fff;font-weight:700;margin:16px 0 4px;font-size:.92rem}
+.editing{background:#3a3016;border:1px solid #6b5a22;border-radius:6px;padding:8px 10px;font-size:.82rem;margin-top:10px;display:none}
+#queue{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--ln);border-radius:6px}
+#queue li{min-width:0;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 8px;border-bottom:1px solid var(--ln);font-size:.88rem}
+#queue li:last-child{border:0}#queue .empty{color:var(--mu);font-size:.82rem}
+#queue li>span:first-child{min-width:0;overflow-wrap:anywhere}#queue small{color:var(--mu)}
+#queue .qb{flex:0 0 auto;white-space:nowrap}#queue .qb button{padding:3px 7px;font-size:.78rem;margin-left:2px}
+.vbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:9px 18px;font-size:.95rem;background:var(--p2)}
+.seg button.on{background:var(--ac);color:#1b1608;font-weight:700}
+#outtools{display:none;gap:8px;align-items:center;flex-wrap:wrap}#outtools select{width:auto}
+#outimg{display:none}
+#prev{position:relative;aspect-ratio:16/9;width:86%;max-width:calc((100vh - 52px - 150px)*16/9*.86);margin:0 auto;background:#000;background-size:cover;background-position:center;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.6)}
+.tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;z-index:5}
+.bar,.pt{position:absolute}
+.pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:hidden;word-break:keep-all}
+#stage{display:none;position:fixed;inset:0;z-index:100;background:#000;align-items:center;justify-content:center}
+#stageview{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden;cursor:pointer}
+#stageX{position:absolute;top:12px;right:12px;z-index:5;opacity:0;transition:.2s}#stage:hover #stageX{opacity:.9}
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 0;color:var(--mu)}
+.nav button{padding:6px 14px}
+.nav #resetSlide{background:#5c1717;border-color:#a64a4a}
+.tbtns button.on{background:#000;color:#fff}
+.tabs{display:flex;margin:-12px -12px 8px;border-bottom:1px solid var(--ln);position:sticky;top:-12px;background:var(--p);z-index:5}
+.tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;color:var(--mu);border-bottom:2px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:var(--ac)}
+.tabc{display:none}.tabc.on{display:block}
+.sect{background:var(--p2);border:1px solid var(--ln);border-radius:8px;margin-top:10px}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;font-weight:700;font-size:.9rem;cursor:pointer}
+.sh::before{content:"▭";color:var(--ac);margin-right:8px;font-weight:400}
+.sh span{flex:1}
+.sect:not(.hastg) .sh::after{content:"›";color:var(--mu);transition:transform .15s}.sect:not(.hastg).on .sh::after{transform:rotate(90deg)}
+.sb{display:none;padding:2px 12px 12px;border-top:1px solid var(--ln)}.sect.on .sb{display:block}
+.tg{position:relative;width:38px;height:20px;flex:0 0 auto;cursor:pointer;margin:0}
+.tg input{display:none}.tg i{position:absolute;inset:0;background:#34465f;border-radius:99px;transition:.15s}
+.tg i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.tg input:checked+i{background:var(--ac)}.tg input:checked+i::after{left:20px}
+.tbtns{display:flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden;margin-top:10px}
+.tbtns button{flex:1;border:0;border-radius:0;background:var(--p2);padding:9px;font-size:1rem}
+.tbtns button.on{background:#2d2614;color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
+.sw{display:flex;gap:8px;align-items:flex-end}.sw>div:first-child{flex:1}.sw>div:last-child{width:64px}
+.note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
+.note a,.mailbox a{color:var(--gold);font-weight:700}
+.mailbox{background:#2a2412;border:1px solid #5a4a1c;border-radius:8px;padding:10px 12px;font-size:.82rem;line-height:1.6;margin-top:14px;color:var(--tx)}
+dialog{border:1px solid var(--ln);background:var(--p);color:var(--tx);border-radius:12px;max-width:520px;width:92%;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-height:1.8;font-size:.9rem}
+@media(max-width:1000px){
+  .brand{font-size:.78rem}.tact a.mail{display:none}
+  .app{display:flex;flex-direction:column;height:auto}.col{overflow:visible}
+  .center{display:contents}
+  .vbar{order:-4;padding:8px 10px 0;margin:0}
+  .pvwrap{order:-3;position:sticky;top:52px;z-index:20;background:var(--bg);padding:8px 10px 2px}
+  #prev{max-width:calc(28vh*16/9)}
+  .strip{order:-2;display:flex;flex-direction:row;overflow-x:auto;padding:6px;align-items:flex-start}
+  .strip .gridhead{display:none}#thumbs{display:flex}
+  .srow{margin:0 4px 0 0;flex:0 0 auto}.thumb{width:96px}
+  .tabs{top:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Canticle</b> · 찬양 가사 PPT 제작</div>
+  <div class="tact">
+    <a class="yt" href="https://www.youtube.com/@JangsanChurch1947" target="_blank" rel="noopener">▶ 유튜브</a>
+    <button id="guideBtn" type="button">사용 안내</button>
+    <button id="checkUpdate" type="button">업데이트 확인</button>
+    <button class="mail mail-btn" id="mailBtn" type="button">📩 문의</button>
+    <button class="main" id="make">PPT 만들기</button>
+  </div>
+</header>
+<dialog id="guide">
+  <h3 style="margin-top:0">사용 안내</h3>
+  <ol>
+    <li>왼쪽에서 <b>곡 제목</b>을 쓰고 <b>[구글에서 가사 찾기]</b>로 찾은 가사를 <b>가사 칸</b>에 붙여넣으세요. 절/후렴 사이는 <b>빈 줄</b>로 나누세요.</li>
+    <li>가운데 <b>미리보기 화면</b>과 왼쪽 슬라이드 목록(1, 2, 3…)에서 결과를 확인하세요. 키보드 <b>← →</b> 로 넘길 수 있어요.</li>
+    <li>위쪽 <b>[송출 화면]</b>을 누르면 크로마키 초록이 없어지고, 임시 배경 위에 자막이 어떻게 보이는지 볼 수 있어요. 기본 배경은 AI가 그린 찬양 장면이고, <b>내 사진</b>도 넣을 수 있어요. <b>[전체화면 송출]</b>은 Esc로 닫아요.</li>
+    <li>곡이 여러 개면 <b>[＋ 이 곡을 곡 목록에 추가]</b>를 누르세요. 오른쪽 설정은 스위치를 켜면 세부 설정이 나타나요.</li>
+    <li>위쪽 <b>[PPT 만들기]</b>를 누르면 다운로드 폴더에 저장돼요. 글꼴은 PPT를 여는 컴퓨터에도 설치되어 있어야 같은 모양으로 나와요.</li>
+  </ol>
+  <div class="mailbox">📩 사용하다가 <b>버그(오류)</b>를 발견하시거나 <b>있으면 좋을 것 같은 기능</b>이 있으면 연락 주세요.<br><a href="mailto:jangsangyohoeigsan@gmail.com">jangsangyohoeigsan@gmail.com</a></div>
+  <div class="btns"><button id="guideClose" type="button">닫기</button></div>
+</dialog>
+<dialog id="downloadChoice">
+  <h3 style="margin-top:0">PPT 저장 위치</h3>
+  <p>다운로드 전에 저장할 방법을 선택하세요.</p>
+  <select id="downloadMode">
+    <option value="downloads">다운로드 폴더</option>
+    <option value="explorer">파일 탐색기에서 저장 위치 선택</option>
+    <option value="drive">Google Drive 폴더</option>
+  </select>
+  <div class="btns" style="margin-top:12px">
+    <button type="button" id="downloadCancel">취소</button>
+    <button type="button" id="downloadConfirm" class="main">저장하기</button>
+  </div>
+</dialog>
+<dialog id="contact">
+  <h3 style="margin-top:0">문의하기</h3>
+  <p style="margin:8px 0 6px">이메일 주소</p>
+  <input type="text" id="contactEmail" value="jangsangyohoeigsan@gmail.com" readonly>
+  <div class="btns" style="margin-top:12px">
+    <button type="button" id="copyEmail">주소 복사</button>
+    <button type="button" id="openMail">메일 앱 열기</button>
+    <button type="button" id="contactClose">닫기</button>
+  </div>
+</dialog>
+<dialog id="updateChoice">
+  <h3 style="margin-top:0">Canticle 업데이트</h3>
+  <p id="updateChoiceText">새 업데이트가 있습니다.</p>
+  <div id="updateReleaseNotes" class="note"></div>
+  <div class="btns">
+    <button type="button" id="updateNow">지금 업데이트</button>
+    <button type="button" id="updateLater">나중에</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <div><label>예약 날짜</label><input type="date" id="updateDate"></div>
+    <div><label>예약 시간</label><input type="time" id="updateTime"></div>
+  </div>
+  <div class="btns"><button type="button" id="updateSchedule">예약 업데이트</button></div>
+</dialog>
+
+<div id="stage"><div id="stageview"></div><button id="stageX" type="button">✕ 닫기 (Esc)</button></div>
+<main class="app">
+<section class="col left">
+  <h3 class="pt1">곡 입력</h3>
+  <label style="margin-top:0">곡 제목</label>
+  <input type="text" id="title" placeholder="예) 주님 한 분만으로">
+  <div class="btns"><button id="gsearch">구글에서 가사 찾기</button><button id="save">가사 저장</button></div>
+  <label>PPT 악보 가져오기</label>
+  <div class="btns"><input type="file" id="scorePpt" accept=".ppt,.pptx"><button type="button" id="importScore">가사로 변환</button></div>
+  <label>저장된 곡 불러오기</label>
+  <select id="saved"><option value="">(선택)</option></select>
+  <label>가사 (절/후렴 사이에 빈 줄)</label>
+  <textarea id="lyrics" placeholder="구글에서 찾은 가사를 여기에 붙여넣으세요"></textarea>
+  <div class="editing" id="editing"></div>
+  <button class="add" id="addq">＋ 이 곡을 곡 목록에 추가</button>
+  <div class="sec">곡 목록 (예배 순서)</div>
+  <div class="note" style="margin:0">위에서부터 순서대로 PPT 하나에 들어가요.</div>
+  <ul id="queue"></ul>
+  <div class="sec">빈 슬라이드</div>
+  <div class="chk">
+    <label><input type="checkbox" id="blankSlide">곡 사이에 빈 슬라이드 자동 추가</label>
+  </div>
+  <label>여러 곡일 때 파일 만들기</label>
+  <select id="out"><option value="one">곡을 합쳐서 PPT 1개</option><option value="sep">곡마다 PPT 따로</option></select>
+  <label>슬라이드 해상도</label>
+  <select id="resolution">
+    <option value="wide169">16:9 와이드</option>
+    <option value="standard43">4:3 표준</option>
+    <option value="wide1610">16:10 와이드</option>
+    <option value="cinema235">2.35:1 시네마</option>
+    <option value="custom">사용자 지정</option>
+  </select>
+  <div class="row">
+    <div><label>가로 픽셀</label><input type="number" id="resolutionW" value="1920" min="320" max="7680"></div>
+    <div><label>세로 픽셀</label><input type="number" id="resolutionH" value="1080" min="240" max="4320"></div>
+  </div>
+</section>
+
+<section class="col strip"><div class="gridhead">슬라이드 <span id="gridcount"></span></div><div id="thumbs"></div></section>
+
+<section class="center">
+  <div class="vbar">
+    <div class="seg"><button type="button" id="vEdit" class="on">미리보기 화면</button><button type="button" id="vOut">📺 송출 화면</button></div>
+    <div id="outtools">
+      <select id="outbg"><option value="praise">기본: AI 찬양하는 모습 (그림)</option><option value="cross">십자가와 빛 (그림)</option><option value="custom">내 사진 선택…</option></select>
+      <input type="file" id="outimg" accept="image/*">
+      <button type="button" id="fs">⛶ 전체화면 송출</button>
+    </div>
+  </div>
+  <div class="pvwrap">
+    <div id="prev"></div>
+    <div class="nav"><button type="button" id="pv">◀ 이전</button><span id="count">0 / 0</span><button type="button" id="nx">다음 ▶</button><button type="button" id="resetSlide">초기화</button></div>
+  </div>
+</section>
+
+<section class="col right">
+  <div class="tabs" id="tabs">
+    <button type="button" data-t="t1" class="on">글상자</button>
+    <button type="button" data-t="t2">자막바·배경</button>
+    <button type="button" data-t="t4">업데이트</button>
+  </div>
+
+  <div class="tabc on" id="t1">
+    <div class="sw"><div><label style="margin-top:0">글꼴</label><select id="font"></select></div><div><input type="color" id="color" value="#ffffff"></div></div>
+    <div class="btns" style="margin-top:6px"><button type="button" id="localfonts">내 컴퓨터 글꼴 불러오기</button></div>
+    <div class="row">
+      <div><label>글자 크기</label><input type="number" id="size" value="54" min="16" max="120"></div>
+      <div><label>자동 크기</label><select id="auto"><option value="1">긴 줄 자동 줄임</option><option value="0">없음</option></select></div>
+    </div>
+    <div class="tbtns">
+      <button type="button" class="tbtn" data-for="bold"><b>B</b></button>
+      <button type="button" class="tbtn" data-for="italic"><i>I</i></button>
+      <button type="button" class="tbtn" data-for="ul"><u>U</u></button>
+      <button type="button" class="tbtn" data-for="st"><s>S</s></button>
+    </div>
+    <div hidden><input type="checkbox" id="bold" checked><input type="checkbox" id="italic"><input type="checkbox" id="ul"><input type="checkbox" id="st"></div>
+
+    <div class="sect on"><div class="sh"><span>정렬 · 자막 모드</span></div><div class="sb">
+      <label>자막 모드</label>
+      <select id="mode"><option value="bottom">아래 띠 (가운데 정렬) · 크로마키 추천</option><option value="left">왼쪽 아래 (왼쪽 정렬)</option><option value="center">화면 중앙</option></select>
+    </div></div>
+    <div class="sect on"><div class="sh"><span>텍스트</span></div><div class="sb">
+      <div class="row"><div><label>문자 간격</label><input type="number" id="ls" value="0" min="-5" max="30"></div><div><label>슬라이드당 줄</label><input type="number" id="per" value="2" min="1" max="6"></div></div>
+      <div class="row">
+        <div><label>가로 위치 (%)</label><input type="number" id="txx" value="0" min="-50" max="50"></div>
+        <div><label>세로 위치 (%)</label><input type="number" id="txy" value="0" min="-50" max="50"></div>
+        <div><label>글자 세로 높이 (%)</label><input type="number" id="txh" value="100" min="50" max="150"></div>
+      </div>
+      <div class="row">
+        <div><label>가로 늘림 (%)</label><input type="number" id="txw" value="100" min="50" max="200"></div>
+        <div><label>회전 (°)</label><input type="number" id="txr" value="0" min="-45" max="45"></div>
+      </div>
+      <div class="chk"><label><input type="checkbox" id="tsl" checked>곡마다 제목 슬라이드</label></div>
+    </div></div>
+    <div class="sect hastg"><div class="sh"><span>윤곽선</span><label class="tg"><input type="checkbox" id="outl" checked><i></i></label></div><div class="sb">
+      <div class="row"><div><label>색</label><input type="color" id="oc" value="#000000"></div><div><label>두께</label><input type="number" id="ow" value="2" min="1" max="10"></div></div>
+    </div></div>
+    <div class="sect hastg"><div class="sh"><span>그림자</span><label class="tg"><input type="checkbox" id="shd" checked><i></i></label></div><div class="sb">
+      <div class="row">
+        <div><label>색</label><input type="color" id="sc" value="#000000"></div>
+        <div><label>각도 (°)</label><input type="number" id="sa" min="0" max="359" value="45"></div>
+      </div>
+      <div class="row">
+        <div><label>진하기 (%)</label><input type="number" id="so" min="0" max="100" value="70"></div>
+        <div><label>흐림</label><input type="number" id="sb" min="0" max="20" value="6"></div>
+        <div><label>거리</label><input type="number" id="sd" min="0" max="20" value="3"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <div class="tabc" id="t2">
+    <div class="sect hastg"><div class="sh"><span>자막바 (배경 띠)</span><label class="tg"><input type="checkbox" id="usebar" checked><i></i></label></div><div class="sb">
+      <label>자막바 색</label><input type="color" id="barc" value="#000000">
+      <label>자막바 파일 불러오기</label>
+      <input type="file" id="barimg" accept="image/*">
+      <button type="button" id="clearBarimg" style="margin-top:6px;width:100%">자막바 파일 제거</button>
+      <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-50" max="50"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-50" max="50"></div></div>
+      <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="20" max="100"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="15" max="60"></div></div>
+      <div class="row"><div><label>회전 (°)</label><input type="number" id="br" value="0" min="-45" max="45"></div><div><label>진하기 (%)</label><input type="number" id="op" value="65" min="0" max="100"></div></div>
+    </div></div>
+    <div class="sect on"><div class="sh"><span>편집용 배경 (크로마키)</span></div><div class="sb">
+      <label>배경 색 (초록 = 크로마키)</label><input type="color" id="bg" value="#00b140">
+      <label>배경 사진 (선택)</label><input type="file" id="img" accept="image/*">
+    </div></div>
+  </div>
+
+  <div class="tabc" id="t4">
+    <div class="sect on"><div class="sh"><span>Canticle 업데이트</span></div><div class="sb">
+      <label>최근 업데이트 내용</label>
+      <div id="updateNotes" class="note">현재 업데이트 기록이 없습니다.</div>
+    </div></div>
+  </div>
+</section>
+</main>
+
+<script>/* ===== AI가 그린 임시 배경 (그림, 사진 아님) ===== */
+const rnd=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
+const svgURI=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
+const person=(x,y,s,ex)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-118" r="17"/><path d="M-27 -98 Q0 -108 27 -98 L33 -18 L-33 -18Z"/><rect x="-25" y="-18" width="21" height="118" rx="8"/><rect x="4" y="-18" width="21" height="118" rx="8"/>${ex||""}</g>`;
+const MIC='<path d="M24 -96 L64 -146 L74 -138 L36 -86Z"/><rect x="60" y="-168" width="9" height="26" rx="4" transform="rotate(35 64 -152)"/>';
+const MIC2='<g transform="scale(-1 1)">'+MIC+'</g>';
+const RAISE='<path d="M24 -96 L52 -196 L64 -192 L38 -92Z"/><path d="M-24 -96 L-52 -196 L-64 -192 L-38 -92Z"/>';
+const GTR='<g transform="rotate(-28)"><rect x="-10" y="-62" width="92" height="11" rx="5"/><ellipse cx="-6" cy="-52" rx="26" ry="19"/></g>';
+function sceneWorship(){
+  let bok="",aud="";
+  for(let i=0;i<46;i++)bok+=`<circle cx="${(rnd(i+1)*1600)|0}" cy="${(60+rnd(i+9)*520)|0}" r="${(6+rnd(i+5)*22)|0}" fill="${i%3?"#ffd98a":"#8fb4ff"}" opacity="${(.08+rnd(i+3)*.18).toFixed(2)}"/>`;
+  for(let i=0;i<22;i++){const x=30+i*74+(i%2)*18,y=900-(i%3)*16;
+    aud+=`<circle cx="${x}" cy="${y-84}" r="30"/><ellipse cx="${x}" cy="${y}" rx="52" ry="62"/>`+(i%4==1?`<path d="M${x-40} ${y-40} L${x-72} ${y-150} L${x-54} ${y-154} L${x-22} ${y-60}Z"/>`:"")}
+  const team=person(430,705,1,GTR)+person(650,712,1,MIC)+person(820,716,1.06,RAISE)+person(990,712,1,MIC2)+person(1180,705,1,GTR)
+    +person(1380,700,.92,'')+'<rect x="1300" y="610" width="160" height="14" rx="4"/><rect x="1374" y="624" width="12" height="70"/>'
+    +person(250,650,.85,'')+'<ellipse cx="215" cy="700" rx="52" ry="17"/><ellipse cx="305" cy="706" rx="52" ry="17"/><ellipse cx="260" cy="668" rx="72" ry="20"/><ellipse cx="170" cy="615" rx="46" ry="6"/><ellipse cx="345" cy="620" rx="46" ry="6"/>';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1233"/><stop offset=".55" stop-color="#22347a"/><stop offset="1" stop-color="#3a1f4f"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2656"/><stop offset="1" stop-color="#05070f"/></linearGradient>
+<filter id="g"><feGaussianBlur stdDeviation="14" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1600" height="900" fill="url(#a)"/>${bok}
+<polygon points="260,0 360,0 760,760 100,760" fill="url(#b)"/><polygon points="740,0 860,0 1060,760 540,760" fill="url(#b)"/><polygon points="1240,0 1340,0 1500,760 840,760" fill="url(#b)"/>
+<g filter="url(#g)" fill="#fff4d0"><rect x="782" y="130" width="36" height="340"/><rect x="700" y="200" width="200" height="34"/></g>
+<rect y="690" width="1600" height="210" fill="url(#f)"/>
+<g fill="#070a18" stroke="#7fa6ff" stroke-opacity=".45" stroke-width="2">${team}</g>
+<g fill="#04060d">${aud}</g></svg>`;
+}
+function sceneCross(){
+  let r="";for(let i=0;i<14;i++)r+=`<polygon points="800,560 ${i*130-100},0 ${i*130-40},0" fill="#ffe9a8" opacity=".08"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1633"/><stop offset=".6" stop-color="#2d3f7a"/><stop offset="1" stop-color="#e8a94b"/></linearGradient>
+<radialGradient id="r"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#g)"/><circle cx="800" cy="560" r="430" fill="url(#r)"/>${r}
+<path d="M0 780 Q400 690 800 750 T1600 730 V900 H0Z" fill="#0a0d1f"/><rect x="786" y="330" width="28" height="340" fill="#0a0d1f"/><rect x="722" y="392" width="156" height="26" fill="#0a0d1f"/></svg>`;
+}
+const SCENES={praise:svgURI(sceneWorship()),cross:svgURI(sceneCross())};
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let imgData="",barimgData="",cur=0,Q=[],editIdx=null,view="edit";
+
+/* ===== 글꼴 목록 (저작권 걱정 없는 무료 글꼴) ===== */
+const FREE=[["나눔고딕","Nanum Gothic"],["나눔명조","Nanum Myeongjo"],["본고딕 (Noto Sans KR)","Noto Sans KR","Noto Sans KR"],
+ ["본명조 (Noto Serif KR)","Noto Serif KR","Noto Serif KR"],["프리텐다드 (Pretendard)","Pretendard","Pretendard"],
+ ["고운돋움 (Gowun Dodum)","Gowun Dodum","Gowun Dodum"],["고운바탕 (Gowun Batang)","Gowun Batang","Gowun Batang"],
+ ["주아체 (Jua)","Jua","Jua"],["도현체 (Do Hyeon)","Do Hyeon","Do Hyeon"],["블랙한산스 (Black Han Sans)","Black Han Sans","Black Han Sans"]];
+const CSSF={};  // PPT에 저장할 이름 -> 화면 미리보기용 이름
+function fontOpt(label,val,css){const o=document.createElement("option");o.textContent=label;o.value=val;o.style.fontFamily=`"${css||val}"`;CSSF[val]=css||val;return o}
+function buildFonts(localList){
+  const keep=$("font").value||"맑은 고딕",s=$("font");s.innerHTML="";
+  const g1=document.createElement("optgroup");g1.label="무료 글꼴 (상업 이용 가능)";
+  FREE.forEach(f=>g1.appendChild(fontOpt(f[0],f[2]||f[0],f[1])));
+  const g2=document.createElement("optgroup");g2.label="Windows 기본 글꼴";
+  g2.appendChild(fontOpt("맑은 고딕","맑은 고딕"));s.append(g1,g2);
+  if(localList&&localList.length){
+    const g3=document.createElement("optgroup");g3.label=`내 컴퓨터 글꼴 (${localList.length}개)`;
+    localList.forEach(n=>g3.appendChild(fontOpt(n,n)));s.appendChild(g3);
+  }
+  s.value=[...s.options].some(o=>o.value===keep)?keep:"맑은 고딕";
+}
+async function loadLocal(manual){
+  if(!window.queryLocalFonts){if(manual)alert("이 기능은 크롬(Chrome) 또는 엣지(Edge) 브라우저에서만 쓸 수 있어요.");return}
+  try{
+    const f=await window.queryLocalFonts();
+    const fam=[...new Set(f.map(x=>x.family))].sort((a,b)=>a.localeCompare(b,"ko"));
+    buildFonts(fam);preview();
+    if(manual)alert(`내 컴퓨터 글꼴 ${fam.length}개를 불러왔어요. 글꼴 목록 맨 아래에서 고르세요.`);
+  }catch(e){if(manual)alert("글꼴 접근이 허용되지 않았어요. 주소창 옆 권한에서 '허용'해 주세요.")}
+}
+$("localfonts").onclick=()=>loadLocal(true);
+const fcss=()=>`"${CSSF[$("font").value]||$("font").value}", "Noto Sans KR", sans-serif`;
+
+/* ===== 공통 ===== */
+function chunks(text,per){
+  const out=[];
+  text.replace(/\r/g,"").split(/\n\s*\n/).forEach(b=>{
+    const l=b.split("\n").map(s=>{
+      s=s.trim();
+      const m=s.match(/^([0-9]+)\s*(절|장)[.:：\s-]*(.*)$/);
+      return m?(m[1]+"."+ (m[3]?" "+m[3]:"")):s;
+    }).filter(Boolean);
+    for(let i=0;i<l.length;i+=per) out.push(l.slice(i,i+per));
+  });
+  return out;
+}
+const PER=()=>+$("per").value||2;
+const hex=c=>c.replace("#","").toUpperCase();
+function slidesFor(title,lyr,withTitle){
+  const l=chunks(lyr,PER()).map(c=>({lines:c}));
+  if(withTitle&&title)l.unshift({lines:[title],title:true});
+  return l;
+}
+/* 자막 위치 (슬라이드 전체에 대한 비율) */
+function geo(){
+  const bh=(+$("bh").value||29)/100,m=$("mode").value;
+  const bx=(+$("bx").value||0)/100,by=(+$("by").value||0)/100;
+  const bw=(+$("bw").value||100)/100;
+  return {l:bx,w:(m==="left"?0.7:1)*bw,t:(m==="center"?(1-bh)/2:1-bh)+by,h:bh,align:m==="left"?"left":"center"};
+}
+/* 긴 줄/많은 줄이면 글자를 줄여서 자막바 안에 맞춤 */
+function autoSize(lines,base){
+  if($("auto").value==="0")return base;
+  const g=geo(),w=ch=>/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF]/.test(ch)?1:(ch===" "?0.3:0.55);
+  const maxW=Math.max(...lines.map(l=>[...l].reduce((a,c)=>a+w(c),0)),1);
+  const byW=(g.w*960-30)/(maxW*1.05),byH=(g.h*540-30)/(lines.length*1.35);
+  return Math.max(18,Math.floor(Math.min(base,byW,byH)));
+}
+
+/* ===== 미리보기 ===== */
+function paint(el,s,w,out){
+  const k=w/960,g=geo(),pct=v=>(v*100)+"%";
+  if(out){el.style.backgroundColor="#1a1a1a";el.style.backgroundImage=`url("${outSrc()}")`}
+  else{el.style.backgroundColor=$("bg").value;el.style.backgroundImage=imgData?`url(${imgData})`:"none"}
+  el.innerHTML="";
+  const place=d=>{d.style.left=pct(g.l);d.style.top=pct(g.t);d.style.width=pct(g.w);d.style.height=pct(g.h)};
+  if($("usebar").checked){const b=document.createElement("div");b.className="bar";place(b);
+    b.style.background=barimgData?`#000 url("${barimgData}") center/cover no-repeat`:$("barc").value;b.style.opacity=$("op").value/100;b.style.transform=`rotate(${+$("br").value||0}deg)`;
+    b.dataset.kind="bar";b.innerHTML='<span class="resize-handle"></span>';el.appendChild(b)}
+  const t=document.createElement("div");t.className="pt";place(t);
+  t.style.justifyContent=g.align==="left"?"flex-start":"center";t.style.textAlign=g.align;
+  t.style.padding=`0 ${14*k}px`;
+  const ox=(+$("txx").value||0)/100;
+  const oy=(+$("txy").value||0)/100;
+  t.style.left=`calc(${g.l*100}% + ${ox*100}% )`;
+  t.style.top=`calc(${g.t*100}% + ${oy*100}% )`;
+  t.dataset.kind="text";
+  t.innerHTML='<span class="resize-handle"></span>';
+  t.append(document.createTextNode(s?s.lines.join("\n"):"가사를 입력하면 여기에 나타납니다"));
+  t.style.fontFamily=fcss();
+  const textScale=(+$("txh").value||100)/100;
+  const textWidth=(+$("txw").value||100)/100;
+  t.style.fontSize=(s?autoSize(s.lines,+$("size").value||54):(+$("size").value||54))*k+"px";
+  t.style.transform=`rotate(${+$("txr").value||0}deg) scale(${textWidth},${textScale})`;
+  t.style.transformOrigin="center";
+  t.style.fontWeight=$("bold").checked?"700":"400";
+  t.style.fontStyle=$("italic").checked?"italic":"normal";
+  t.style.letterSpacing=(+$("ls").value||0)*k+"px";
+  t.style.textDecoration=($("ul").checked?"underline ":"")+($("st").checked?"line-through":"")||"none";
+  t.style.color=$("color").value;
+  t.style.webkitTextStroke=$("outl").checked?((+$("ow").value||2)*k*2.4)+"px "+$("oc").value:"0";
+  t.style.paintOrder="stroke fill";
+  const kk=k*1.3,ang=(+$("sa").value)*Math.PI/180,dist=+$("sd").value,rgb=$("sc").value.match(/\w\w/g).map(x=>parseInt(x,16));
+  t.style.textShadow=$("shd").checked?`${Math.cos(ang)*dist*kk}px ${Math.sin(ang)*dist*kk}px ${(+$("sb").value)*kk}px rgba(${rgb},${$("so").value/100})`:"none";
+  el.appendChild(t);
+  if(el===$("prev")||el===$("stageview")){
+    const selectable=[el.querySelector(".bar"),t].filter(Boolean);
+    selectable.forEach(item=>{
+      item.onpointerdown=e=>{
+        e.preventDefault();
+        selectable.forEach(x=>x.classList.remove("direct-select"));
+        item.classList.add("direct-select");
+        const rect=el.getBoundingClientRect();
+        if(e.target.classList.contains("resize-handle")){
+          const startX=e.clientX,startY=e.clientY;
+          const startBW=+$("bw").value||100,startBH=+$("bh").value||29,startTW=+$("txw").value||100,startTH=+$("txh").value||100;
+          const resize=ev=>{
+            const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
+            if(item.dataset.kind==="bar"){
+              $("bw").value=Math.max(20,Math.min(100,Math.round(startBW+dx)));
+              $("bh").value=Math.max(15,Math.min(60,Math.round(startBH+dy)));
+            }else{
+              $("txw").value=Math.max(50,Math.min(200,Math.round(startTW+dx)));
+              $("txh").value=Math.max(50,Math.min(150,Math.round(startTH+dy)));
+            }
+            preview();
+          };
+          const finishResize=()=>{window.removeEventListener("pointermove",resize);window.removeEventListener("pointerup",finishResize)};
+          window.addEventListener("pointermove",resize);
+          window.addEventListener("pointerup",finishResize,{once:true});
+          return;
+        }
+        const startX=e.clientX,startY=e.clientY;
+        const startBX=+$("bx").value||0,startBY=+$("by").value||0,startTX=+$("txx").value||0,startTY=+$("txy").value||0;
+        const move=ev=>{
+          const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
+          if(item.dataset.kind==="bar"){
+            $("bx").value=Math.max(-50,Math.min(50,Math.round(startBX+dx)));
+            $("by").value=Math.max(-50,Math.min(50,Math.round(startBY+dy)));
+          }else{
+            $("txx").value=Math.max(-50,Math.min(50,Math.round(startTX+dx)));
+            $("txy").value=Math.max(-50,Math.min(50,Math.round(startTY+dy)));
+          }
+          preview();
+        };
+        item.setPointerCapture?.(e.pointerId);
+        const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish)};
+        window.addEventListener("pointermove",move);
+        window.addEventListener("pointerup",finish,{once:true});
+      };
+    });
+  }
+}
+function preview(){
+  const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
+  if(cur>=L.length)cur=Math.max(0,L.length-1);
+  const p=$("prev");paint(p,L[cur],p.clientWidth||480,view==="out");
+  if(view==="out"&&!document.fullscreenElement){const g=document.createElement("div");g.className="tag";g.textContent="송출 화면 · 크로마키 제거 · 임시 배경";p.appendChild(g)}
+  $("count").textContent=L.length?`슬라이드 ${cur+1} / ${L.length}`:"슬라이드 없음";
+  const th=$("thumbs");th.innerHTML="";
+  L.forEach((s,i)=>{
+    const r=document.createElement("div");r.className="srow"+(i===cur?" on":"");
+    r.innerHTML=`<span class="num">${i+1}</span>`;
+    const d=document.createElement("div");d.className="thumb";paint(d,s,108,false);r.appendChild(d);
+    r.onclick=()=>{cur=i;preview()};th.appendChild(r);
+  });
+  $("gridcount").textContent=`(${L.length}장)`;
+  $("opv").textContent=$("op").value;$("bhv").textContent=$("bh").value;
+  renderQ();paintStage();
+  const eb=$("editing");
+  if(editIdx!==null&&Q[editIdx]){eb.style.display="block";eb.textContent=`'${Q[editIdx].title}' 곡을 수정 중입니다. 고친 뒤 아래 버튼을 누르세요.`;$("addq").textContent="✔ 수정 완료 (목록에 반영)"}
+  else{eb.style.display="none";$("addq").textContent="＋ 이 곡을 곡 목록에 추가"}
+}
+["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","bx","by","bw","br","op","bh","usebar","mode","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
+  .forEach(i=>{$(i).addEventListener("input",preview);$(i).addEventListener("change",preview)});
+$("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
+$("nx").onclick=()=>{cur=cur+1;preview()};
+$("resetSlide").onclick=()=>{
+  ["txx","txy","txh","txw","txr","bx","by","bw","bh","br","ls","per","sa","so","sb","sd"].forEach(id=>{
+    const defaults={txx:"0",txy:"0",txh:"100",txw:"100",txr:"0",bx:"0",by:"0",bw:"100",bh:"29",br:"0",ls:"0",per:"2",sa:"45",so:"70",sb:"6",sd:"3"};
+    $(id).value=defaults[id];
+  });
+  preview();
+};
+addEventListener("resize",preview);
+$("img").onchange=e=>{
+  const f=e.target.files[0];if(!f){imgData="";preview();return}
+  const r=new FileReader();r.onload=()=>{imgData=r.result;preview()};r.readAsDataURL(f);
+};
+$("barimg").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{barimgData=r.result;preview()};r.readAsDataURL(f);
+};
+$("clearBarimg").onclick=()=>{barimgData="";$("barimg").value="";preview()};
+
+/* ===== 저장된 곡 (이 브라우저에만) ===== */
+function lib(){try{return JSON.parse(localStorage.getItem("songs")||"{}")}catch(e){return {}}}
+function putLib(t,l){try{const s=lib();s[t]=l;localStorage.setItem("songs",JSON.stringify(s));return true}catch(e){return false}}
+function refresh(){
+  $("saved").innerHTML='<option value="">(선택)</option>'+Object.keys(lib()).sort().map(k=>`<option>${esc(k)}</option>`).join("");
+}
+$("save").onclick=()=>{
+  const t=$("title").value.trim();if(!t||!$("lyrics").value.trim()){alert("제목과 가사를 입력하세요.");return}
+  alert(putLib(t,$("lyrics").value)?"저장했습니다.":"이 브라우저에서는 저장할 수 없습니다.");refresh();
+};
+$("saved").onchange=()=>{
+  const k=$("saved").value;if(!k)return;
+  $("title").value=k;$("lyrics").value=lib()[k]||"";cur=0;preview();
+};
+$("gsearch").onclick=()=>{
+  const t=$("title").value.trim();if(!t){alert("곡 제목을 먼저 입력하세요.");return}
+  window.open("https://www.google.com/search?q="+encodeURIComponent(t+" 가사"),"_blank");
+};
+$("importScore").onclick=async()=>{
+  if(!window.appAPI?.importPptScore){alert("악보 PPT 가져오기 기능은 데스크톱 앱에서만 사용할 수 있습니다.");return}
+  const r=await window.appAPI.importPptScore();
+  if(r?.canceled)return;
+  if(r?.lyrics){$("lyrics").value=r.lyrics;if(r.title&&!$("title").value)$("title").value=r.title;cur=0;preview();alert(`악보 PPT에서 텍스트를 추출했습니다 (${r.count}개 슬라이드).`);}
+  else alert("PPT에서 가사로 사용할 텍스트를 찾지 못했습니다.");
+};
+
+/* ===== 곡 목록 (여러 곡) ===== */
+function renderQ(){
+  const ul=$("queue");ul.innerHTML=Q.length?"":'<li class="empty">아직 추가한 곡이 없습니다</li>';
+  Q.forEach((s,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<span>${i+1}. ${esc(s.title)} <small>(${chunks(s.lyrics,PER()).length}장)</small></span>
+      <span class="qb"><button data-a="edit">수정</button><button data-a="up">▲</button><button data-a="dn">▼</button><button data-a="del">✕</button></span>`;
+    li.querySelectorAll("button").forEach(b=>b.onclick=()=>act(i,b.dataset.a));
+    ul.appendChild(li);
+  });
+}
+function act(i,a){
+  if(a==="edit"){editIdx=i;$("title").value=Q[i].title;$("lyrics").value=Q[i].lyrics;cur=0}
+  else if(a==="up"&&i>0){[Q[i-1],Q[i]]=[Q[i],Q[i-1]];if(editIdx===i)editIdx=i-1;else if(editIdx===i-1)editIdx=i}
+  else if(a==="dn"&&i<Q.length-1){[Q[i+1],Q[i]]=[Q[i],Q[i+1]];if(editIdx===i)editIdx=i+1;else if(editIdx===i+1)editIdx=i}
+  else if(a==="del"){Q.splice(i,1);if(editIdx===i)editIdx=null;else if(editIdx!==null&&editIdx>i)editIdx--}
+  preview();
+}
+const norm=s=>s.replace(/\s+/g,"");
+function dupOf(t,l,skip){return Q.findIndex((s,i)=>i!==skip&&norm(s.lyrics)===norm(l)&&s.title!==t)}
+$("addq").onclick=()=>{
+  const t=$("title").value.trim(),l=$("lyrics").value.trim();
+  if(!t||!l){alert("곡 제목과 가사를 입력하세요.");return}
+  let i=editIdx!==null?editIdx:Q.findIndex(s=>s.title===t);
+  const d=dupOf(t,l,i);
+  if(d>=0&&!confirm(`'${Q[d].title}' 곡과 가사가 똑같습니다.\n다른 곡의 가사를 붙여넣으셨는지 확인하세요.\n그래도 추가할까요?`))return;
+  if(i>=0)Q[i]={title:t,lyrics:l};else Q.push({title:t,lyrics:l});
+  putLib(t,l);refresh();
+  editIdx=null;$("title").value="";$("lyrics").value="";cur=0;preview();
+};
+
+/* ===== PPT 만들기 ===== */
+function loadLib(){
+  return new Promise(res=>{
+    if(window.PptxGenJS)return res(true);
+    const urls=["https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js",
+                "https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"];
+    let i=0;
+    (function next(){
+      if(window.PptxGenJS)return res(true);
+      if(i>=urls.length)return res(false);
+      const s=document.createElement("script");s.src=urls[i++];
+      s.onload=()=>res(!!window.PptxGenJS);s.onerror=next;document.head.appendChild(s);
+    })();
+  });
+}
+let selectedDownloadMode=localStorage.getItem("downloadMode")||"downloads";
+function askDownloadMode(){
+  return new Promise(resolve=>{
+    $("downloadMode").value=selectedDownloadMode;
+    $("downloadConfirm").onclick=()=>{
+      selectedDownloadMode=$("downloadMode").value;
+      try{localStorage.setItem("downloadMode",selectedDownloadMode)}catch(e){}
+      $("downloadChoice").close();
+      resolve(selectedDownloadMode);
+    };
+    $("downloadCancel").onclick=()=>{
+      $("downloadChoice").close();
+      resolve(null);
+    };
+    $("downloadChoice").showModal();
+  });
+}
+async function saveBlob(blob,name){
+  const mode=await askDownloadMode();
+  if(!mode)return false;
+  if(window.appAPI){
+    const bytes=await blob.arrayBuffer();
+    const result=await window.appAPI.savePptx({name,bytes:Array.from(new Uint8Array(bytes)),mode});
+    return !!result.saved;
+  }
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  return true;
+}
+function buildPptx(songs,docTitle){
+  const pptx=new PptxGenJS();
+  const preset={
+    wide169:{name:"CANTICLE_16_9",w:13.333,h:7.5},
+    standard43:{name:"CANTICLE_4_3",w:10,h:7.5},
+    wide1610:{name:"CANTICLE_16_10",w:12.8,h:8},
+    cinema235:{name:"CANTICLE_2_35",w:14.4,h:6.13},
+    custom:{name:"CANTICLE_CUSTOM",w:(+$("resolutionW").value||1920)/144,h:(+$("resolutionH").value||1080)/144}
+  };
+  const resolution=preset[$("resolution").value]||preset.wide169;
+  if($("resolution").value==="custom"){
+    resolution.w=(+$("resolutionW").value||1920)/144;
+    resolution.h=(+$("resolutionH").value||1080)/144;
+  }
+  pptx.defineLayout({name:resolution.name,width:resolution.w,height:resolution.h});
+  pptx.layout=resolution.name;
+  pptx.author="익산장산교회 방송부";pptx.company="익산장산교회 방송부";
+  pptx.title=docTitle;pptx.subject="익산장산교회 찬양 가사";
+  const W=resolution.w,H=resolution.h,font=$("font").value||"맑은 고딕",size=+$("size").value||54,g=geo();
+  const o={};
+  if($("outl").checked)o.outline={size:+$("ow").value||2,color:hex($("oc").value)};
+  if($("shd").checked)o.shadow={type:"outer",color:hex($("sc").value),blur:+$("sb").value,offset:+$("sd").value,angle:+$("sa").value,opacity:(+$("so").value)/100};
+  if($("blankSlide").checked){
+    const s=pptx.addSlide();s.background={color:hex($("bg").value)};
+  }
+  songs.forEach((song,songIndex)=>{
+    if($("blankSlide").checked&&songIndex>0){
+      const s=pptx.addSlide();s.background={color:hex($("bg").value)};
+    }
+    slidesFor(song.title,song.lyrics,$("tsl").checked).forEach(sl=>{
+      const s=pptx.addSlide();
+      if(imgData)s.addImage({data:imgData,x:0,y:0,w:W,h:H});
+      else s.background={color:hex($("bg").value)};
+      if($("usebar").checked){
+        const bx=g.l*W,by=g.t*H,bw=g.w*W,bh=g.h*H,rotate=+$("br").value||0;
+        if(barimgData)s.addImage({data:barimgData,x:bx,y:by,w:bw,h:bh,transparency:100-(+$("op").value),rotate});
+        else s.addShape(pptx.ShapeType.rect,{x:bx,y:by,w:bw,h:bh,rotate,
+          line:{color:hex($("barc").value),transparency:100},
+          fill:{color:hex($("barc").value),transparency:100-(+$("op").value)}});
+      }
+      const textScale=(+$("txh").value||100)/100;
+      const ox=(+$("txx").value||0)/100;
+      const oy=(+$("txy").value||0)/100;
+      const opt={x:g.l*W+ox*W,y:g.t*H+oy*H,w:g.w*W,h:g.h*H,fontFace:font,fontSize:autoSize(sl.lines,size)*textScale,
+        bold:$("bold").checked,italic:$("italic").checked,charSpacing:+$("ls").value||0,...($("ul").checked?{underline:{style:"sng"}}:{}),...($("st").checked?{strike:"sngStrike"}:{}),color:hex($("color").value),
+        align:g.align,valign:"middle",margin:14,...o};
+      s.addText(sl.lines.join("\n"),opt);
+    });
+  });
+  return pptx;
+}
+const safe=n=>(n.replace(/[\\/:*?"<>|]/g,"").trim()||"찬양");
+$("make").onclick=async()=>{
+  const btn=$("make");
+  const songs=Q.slice(),t=$("title").value.trim(),l=$("lyrics").value.trim();
+  if(l){
+    const cs={title:t||"제목없음",lyrics:l};
+    const i=editIdx!==null?editIdx:(t?songs.findIndex(s=>s.title===t):-1);
+    if(i>=0)songs[i]=cs;else songs.push(cs);
+  }
+  if(!songs.length){alert("가사를 입력하거나 곡을 추가하세요.");return}
+  const dup=[];
+  songs.forEach((s,i)=>songs.forEach((o,j)=>{if(j>i&&norm(s.lyrics)===norm(o.lyrics))dup.push(`'${s.title}' = '${o.title}'`)}));
+  if(dup.length&&!confirm("가사가 똑같은 곡이 있습니다.\n"+dup.join("\n")+"\n그래도 PPT를 만들까요?"))return;
+  btn.disabled=true;btn.textContent="만드는 중...";
+  try{
+    if(!(await loadLib()))throw new Error("PPT 부품을 인터넷에서 불러오지 못했습니다. 인터넷 연결이나 광고 차단 프로그램을 확인하세요.");
+    if($("out").value==="sep"&&songs.length>1){
+      for(const s of songs){
+        const saved=await saveBlob(await buildPptx([s],s.title).write({outputType:"blob"}),safe(s.title)+".pptx");
+        if(!saved)throw new Error("__CANCELLED__");
+        await new Promise(r=>setTimeout(r,700));
+      }
+      alert(`PPT ${songs.length}개를 만들었습니다. 다운로드 폴더를 확인하세요.\n(여러 파일 다운로드 허용을 물으면 '허용'을 누르세요.)`);
+    }else{
+      const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
+      const name=songs.length===1?safe(songs[0].title):"예배찬양_"+ymd;
+      const saved=await saveBlob(await buildPptx(songs,name).write({outputType:"blob"}),name+".pptx");
+      if(!saved)throw new Error("__CANCELLED__");
+      alert(`PPT를 만들었습니다 (곡 ${songs.length}개).\n파일 이름: ${name}.pptx`);
+    }
+  }catch(e){
+    if(e&&e.message==="__CANCELLED__")return;
+    console.error(e);alert("PPT를 만들지 못했습니다.\n원인: "+(e&&e.message?e.message:e));
+  }finally{btn.disabled=false;btn.textContent="PPT 만들기"}
+};
+
+/* 탭 / 안내창 / 화살표 키 */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tabc").forEach(x=>x.classList.toggle("on",x.id===b.dataset.t));
+});
+document.querySelectorAll(".sect").forEach(s=>{
+  const cb=s.querySelector(".tg input"),h=s.querySelector(".sh");
+  if(cb){const sync=()=>s.classList.toggle("on",cb.checked);cb.addEventListener("change",sync);sync()}
+  else h.onclick=()=>s.classList.toggle("on");
+});
+document.querySelectorAll(".tbtn").forEach(b=>{
+  const c=$(b.dataset.for),sync=()=>b.classList.toggle("on",c.checked);sync();
+  b.onclick=()=>{c.checked=!c.checked;sync();preview()};
+});
+let outCustom="";
+function outSrc(){const v=$("outbg").value;return v==="custom"?(outCustom||SCENES.praise):(SCENES[v]||SCENES.praise)}
+function setView(v){view=v;$("vEdit").classList.toggle("on",v==="edit");$("vOut").classList.toggle("on",v==="out");
+  $("outtools").style.display=v==="out"?"flex":"none";preview()}
+$("vEdit").onclick=()=>setView("edit");$("vOut").onclick=()=>setView("out");
+$("outbg").addEventListener("change",()=>{$("outimg").style.display=$("outbg").value==="custom"?"block":"none"});
+try{outCustom=localStorage.getItem("outCustom")||""}catch(e){}
+$("outimg").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),k=Math.min(1,1280/im.width);
+    c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    outCustom=c.toDataURL("image/jpeg",.8);try{localStorage.setItem("outCustom",outCustom)}catch(x){}preview()};im.src=r.result};r.readAsDataURL(f)};
+let stageOn=false;
+function paintStage(){if(!stageOn)return;const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
+  if(cur>=L.length)cur=Math.max(0,L.length-1);const v=$("stageview");paint(v,L[cur],v.clientWidth||960,true)}
+function openStage(){stageOn=true;$("stage").style.display="flex";paintStage();
+  try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function closeStage(){stageOn=false;$("stage").style.display="none";try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$("fs").onclick=openStage;$("stageX").onclick=e=>{e.stopPropagation();closeStage()};
+$("stageview").onclick=()=>{cur++;preview()};
+$("prev").onclick=()=>{if(view==="out"){cur++;preview()}};
+document.addEventListener("fullscreenchange",()=>{if(stageOn&&!document.fullscreenElement)closeStage();else preview()});
+$("guideBtn").onclick=()=>$("guide").showModal();
+$("guideClose").onclick=()=>$("guide").close();
+$("mailBtn").onclick=()=>$("contact").showModal();
+$("contactClose").onclick=()=>$("contact").close();
+$("copyEmail").onclick=async()=>{
+  const email=$("contactEmail").value;
+  try{
+    await navigator.clipboard.writeText(email);
+  }catch(e){
+    $("contactEmail").select();
+    if(!document.execCommand("copy")){alert("주소를 선택한 뒤 Ctrl+C로 복사하세요.\n"+email);return}
+  }
+  alert("이메일 주소를 복사했습니다.");
+};
+$("openMail").onclick=()=>{location.href="mailto:"+$("contactEmail").value};
+$("mode").onchange=()=>{
+  $("txx").value="0";$("txy").value="0";$("txh").value="100";$("txw").value="100";$("txr").value="0";
+  $("bx").value="0";$("by").value="0";$("bw").value="100";$("bh").value="29";$("br").value="0";
+  preview();
+};
+$("resolution").onchange=()=>{
+  const presets={
+    wide169:[1920,1080],standard43:[1024,768],wide1610:[1920,1200],cinema235:[1880,800]
+  };
+  if(presets[$("resolution").value]){
+    $("resolutionW").value=presets[$("resolution").value][0];
+    $("resolutionH").value=presets[$("resolution").value][1];
+  }
+};
+$("checkUpdate").onclick=async()=>{
+  if(!window.appAPI?.checkUpdates){alert("앱 버전에서만 업데이트를 확인할 수 있습니다.");return}
+  $("checkUpdate").disabled=true;
+  const r=await window.appAPI.checkUpdates();
+  $("checkUpdate").disabled=false;
+  if(!window.appAPI?.onUpdateAvailable)alert(r.message||"업데이트 확인을 완료했습니다.");
+};
+if(window.appAPI?.getUpdateNotes)window.appAPI.getUpdateNotes().then(r=>{
+  if(r.notes) $("updateNotes").innerHTML=r.notes.map(n=>"<p>"+esc(n)+"</p>").join("");
+});
+if(window.appAPI?.onUpdateAvailable)window.appAPI.onUpdateAvailable(data=>{
+  $("updateChoiceText").textContent=`새 버전 ${data.version}이 있습니다.`;
+  $("updateReleaseNotes").innerHTML=(data.notes||[]).length?data.notes.map(n=>"<p>"+esc(n)+"</p>").join(""):"업데이트 내용이 없습니다.";
+  if(!$("updateChoice").open)$("updateChoice").showModal();
+});
+if(window.appAPI?.onUpdateStatus)window.appAPI.onUpdateStatus(data=>{
+  if(data.type==="none")alert("현재 최신 버전입니다.");
+  if(data.type==="error")alert("업데이트 확인 오류: "+data.message);
+});
+$("updateNow").onclick=async()=>{$("updateChoice").close();if(window.appAPI?.downloadUpdate)await window.appAPI.downloadUpdate()};
+$("updateLater").onclick=()=>{$("updateChoice").close()};
+$("updateSchedule").onclick=async()=>{
+  const date=$("updateDate").value,time=$("updateTime").value;
+  if(!date||!time){alert("업데이트 날짜와 시간을 모두 선택하세요.");return}
+  if(window.appAPI?.scheduleUpdate)await window.appAPI.scheduleUpdate({date,time});
+  $("updateChoice").close();alert(`${date} ${time}에 업데이트를 확인합니다.`);
+};
+document.addEventListener("keydown",e=>{
+  const input=e.target;
+  if(input instanceof HTMLInputElement&&input.type==="number"){
+    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+      e.preventDefault();
+      e.stopPropagation();
+      const step=e.shiftKey?10:(+(input.step||"1")||1);
+      const direction=e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:1;
+      const current=Number(input.value);
+      let next=(Number.isFinite(current)?current:0)+step*direction;
+      const min=input.min===""?null:Number(input.min);
+      const max=input.max===""?null:Number(input.max);
+      if(min!==null&&Number.isFinite(min))next=Math.max(min,next);
+      if(max!==null&&Number.isFinite(max))next=Math.min(max,next);
+      input.value=String(next);
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+      input.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    return;
+  }
+});
+
+addEventListener("keydown",e=>{
+  if(stageOn){if(e.key==="Escape")closeStage();
+    else if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();cur++;preview()}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){cur=Math.max(0,cur-1);preview()}return}
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$("guide").open)return;
+  if(e.key==="ArrowLeft"){$("txx").value=Math.max(-50,Math.min(50,(+$("txx").value||0)-1));preview();e.preventDefault()}
+  else if(e.key==="ArrowRight"){$("txx").value=Math.max(-50,Math.min(50,(+$("txx").value||0)+1));preview();e.preventDefault()}
+  else if(e.key==="ArrowUp"){$("txy").value=Math.max(-50,Math.min(50,(+$("txy").value||0)-1));preview();e.preventDefault()}
+  else if(e.key==="ArrowDown"){$("txy").value=Math.max(-50,Math.min(50,(+$("txy").value||0)+1));preview();e.preventDefault()}
+});
+buildFonts();$("font").value="맑은 고딕";
+refresh();preview();
+// 이전에 허용한 적이 있으면 내 컴퓨터 글꼴을 자동으로 읽어옴
+try{navigator.permissions.query({name:"local-fonts"}).then(s=>{if(s.state==="granted")loadLocal(false)}).catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
