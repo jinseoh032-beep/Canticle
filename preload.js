@@ -7,8 +7,7 @@ contextBridge.exposeInMainWorld("appAPI", {
   checkUpdates: () => ipcRenderer.invoke("check-updates"),
   scheduleUpdate: (payload) => ipcRenderer.invoke("schedule-update", payload),
   getUpdateNotes: () => ipcRenderer.invoke("get-update-notes"),
-  downloadUpdate: () => ipcRenderer.invoke("download-update"),
-  installUpdate: () => ipcRenderer.invoke("install-update"),
-  onUpdateAvailable: (callback) => ipcRenderer.on("update-available", (event,data)=>callback(data))
-  ,onUpdateStatus: (callback) => ipcRenderer.on("update-status", (event,data)=>callback(data))
+  onUpdateAvailable: (callback) => ipcRenderer.on("update-available", (event,data)=>callback(data)),
+  onUpdateProgress: (callback) => ipcRenderer.on("update-progress", (event,data)=>callback(data)),
+  onUpdateStatus: (callback) => ipcRenderer.on("update-status", (event,data)=>callback(data))
 });
