@@ -16,8 +16,6 @@ body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:#121212;co
 .top{height:52px;background:#181818;border-bottom:1px solid var(--ln);display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:10px;position:sticky;top:0;z-index:30}
 .brand{font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand b{color:var(--gold)}
 .tact{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-.tact a{color:#fff;text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:99px;background:var(--p2);white-space:nowrap}
-.tact a.yt{background:#e5322d}
 .tact button{padding:6px 12px;font-size:.85rem}
 .tact button.main{background:var(--ac);color:#1b1608;font-weight:700;padding:8px 16px;font-size:.9rem}
 .tact button.mail-btn{background:var(--p2);color:#fff;border:1px solid var(--ln);border-radius:99px;padding:6px 12px}
@@ -120,7 +118,6 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 <header class="top">
   <div class="brand"><b>Canticle</b> · 찬양 가사 PPT 제작</div>
   <div class="tact">
-    <a class="yt" href="https://www.youtube.com/@JangsanChurch1947" target="_blank" rel="noopener">▶ 유튜브</a>
     <button id="guideBtn" type="button">사용 안내</button>
     <button id="checkUpdate" type="button">업데이트 확인</button>
     <button class="mail mail-btn" id="mailBtn" type="button">📩 문의</button>
@@ -184,13 +181,12 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <label style="margin-top:0">곡 제목</label>
   <input type="text" id="title" placeholder="예) 주님 한 분만으로">
   <div class="btns"><button id="gsearch">구글에서 가사 찾기</button><button id="save">가사 저장</button></div>
-  <label>여러 곡 한꺼번에 추가</label>
-  <textarea id="batchLyrics" style="height:115px" placeholder="제목 1&#10;가사 1&#10;&#10;제목 2&#10;가사 2&#10;&#10;또는 === 구분선 사용"></textarea>
-  <div class="btns"><button type="button" id="batchAddText">일괄 목록에 추가</button></div>
-  <label>저장된 곡 불러오기</label>
-  <select id="saved"><option value="">(선택)</option></select>
   <label>가사 (절/후렴 사이에 빈 줄)</label>
   <textarea id="lyrics" placeholder="구글에서 찾은 가사를 여기에 붙여넣으세요"></textarea>
+  <label>저장된 곡 불러오기</label>
+  <select id="saved"><option value="">(선택)</option></select>
+  <label>여러 곡일 때 파일 만들기</label>
+  <select id="out"><option value="one">곡을 합쳐서 PPT 1개</option><option value="sep">곡마다 PPT 따로</option></select>
   <div class="editing" id="editing"></div>
   <button class="add" id="addq">＋ 이 곡을 곡 목록에 추가</button>
   <div class="sec">곡 목록 (예배 순서)</div>
@@ -200,8 +196,6 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <div class="chk">
     <label><input type="checkbox" id="blankSlide">곡 사이에 빈 슬라이드 자동 추가</label>
   </div>
-  <label>여러 곡일 때 파일 만들기</label>
-  <select id="out"><option value="one">곡을 합쳐서 PPT 1개</option><option value="sep">곡마다 PPT 따로</option></select>
   <label>슬라이드 해상도</label>
   <select id="resolution">
     <option value="wide169">16:9 와이드</option>
@@ -649,26 +643,6 @@ $("gsearch").onclick=()=>{
   const t=$("title").value.trim();if(!t){alert("곡 제목을 먼저 입력하세요.");return}
   window.open("https://www.google.com/search?q="+encodeURIComponent(t+" 가사"),"_blank");
 };
-function parseBatchBlocks(text){
-  const normalized=text.replace(/\r/g,"").trim();
-  const blocks=normalized.split(/\n\s*(?:={3,}|-{3,})\s*\n|\n\s*\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
-  return blocks.map(block=>{
-    const lines=block.split("\n").map(x=>x.trim()).filter(Boolean);
-    if(lines.length===0)return null;
-    const titleLine=lines[0].replace(/^제목\s*[:：]\s*/,"").trim();
-    return {title:titleLine||"제목없음",lyrics:lines.slice(1).join("\n").trim()||titleLine};
-  }).filter(x=>x&&x.title);
-}
-$("batchAddText").onclick=()=>{
-  const items=parseBatchBlocks($("batchLyrics").value);
-  if(!items.length){alert("여러 곡의 제목과 가사를 붙여넣으세요.");return}
-  items.forEach(item=>{
-    if(!Q.some(x=>x.title===item.title&&norm(x.lyrics)===norm(item.lyrics)))Q.push(item);
-  });
-  recordUndo();$("batchLyrics").value="";refresh();preview();
-  alert(`${items.length}개 곡을 목록에 추가했습니다.`);
-};
-
 /* ===== 곡 목록 (여러 곡) ===== */
 function renderQ(){
   const ul=$("queue");ul.innerHTML=Q.length?"":'<li class="empty">아직 추가한 곡이 없습니다</li>';
