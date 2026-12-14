@@ -67,7 +67,14 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 #prev{position:relative;aspect-ratio:16/9;width:86%;max-width:calc((100vh - 52px - 150px)*16/9*.86);margin:0 auto;background:#000;background-size:cover;background-position:center;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.6)}
 .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;z-index:5}
 .bar,.pt{position:absolute;transition:left 80ms ease-out,top 80ms ease-out,width 80ms ease-out,height 80ms ease-out,transform 80ms ease-out,font-size 80ms ease-out}
-.pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:hidden;word-break:keep-all}
+.pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:hidden;word-break:keep-all;pointer-events:none}
+.pt .text-content,.pt .resize-handle{pointer-events:auto}
+.smart-guides{position:absolute;inset:0;display:none;pointer-events:none;z-index:4}
+.smart-guides.on{display:block}
+.smart-guides i{position:absolute;display:none;border-color:#42e5c4}
+.smart-guides .v{left:50%;top:0;bottom:0;border-left:1px dashed #42e5c4}
+.smart-guides .h{left:0;right:0;top:50%;border-top:1px dashed #42e5c4}
+.smart-guides.show-v .v,.smart-guides.show-h .h{display:block}
 #stage{display:none;position:fixed;inset:0;z-index:100;background:#000;align-items:center;justify-content:center}
 #stageview{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;overflow:hidden;cursor:pointer}
 #stageX{position:absolute;top:12px;right:12px;z-index:5;opacity:0;transition:.2s}#stage:hover #stageX{opacity:.9}
@@ -95,11 +102,26 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .tbtns button.on{background:#2d2614;color:var(--ac);box-shadow:inset 0 -3px 0 var(--ac)}
 .sw{display:flex;gap:8px;align-items:flex-end}.sw>div:first-child{flex:1}.sw>div:last-child{width:64px}
 .gradient-editor{margin-top:10px;padding:10px;background:#1a1a1a;border:1px solid var(--ln);border-radius:8px}
-.gradient-stop-row{display:grid;grid-template-columns:minmax(48px,64px) minmax(70px,1fr) auto;gap:6px;align-items:end;margin:7px 0}
-.gradient-stop-row label{margin:0;font-size:.72rem}
-.gradient-stop-row input[type=color]{height:34px}
-.gradient-stop-row input[type=number]{padding:6px}
-.gradient-stop-row button{padding:6px 8px}
+.gradient-slider-wrap{padding:16px 8px 26px}
+.gradient-preview{position:relative;height:22px;border:1px solid #777;border-radius:4px;cursor:crosshair;touch-action:none}
+.gradient-pins{position:absolute;inset:0;pointer-events:none}
+.gradient-stop-pin{position:absolute;top:25px;width:15px;height:15px;padding:0;border:2px solid #fff;border-radius:50%;transform:translateX(-50%);box-shadow:0 1px 5px #000;pointer-events:auto;touch-action:none;z-index:2}
+.gradient-stop-pin::before{content:"";position:absolute;left:50%;bottom:100%;height:8px;border-left:1px solid #fff;transform:translateX(-50%)}
+.gradient-stop-pin.selected{outline:2px solid #42e5c4;outline-offset:2px}
+.gradient-editor.dragging-delete .gradient-preview{outline:2px dashed #ff6d6d}
+.gradient-stop-details{display:grid;grid-template-columns:58px minmax(70px,1fr) auto;gap:8px;align-items:end}
+.gradient-stop-details label{margin:0 0 4px;font-size:.72rem}
+.gradient-stop-details input[type=color]{height:34px}
+.gradient-stop-details button{padding:6px 8px}
+.gradient-angle-row{display:flex;align-items:end;gap:8px;margin-top:10px}
+.gradient-angle-row>div:last-child{flex:1;min-width:0}
+.gradient-angle-wheel{--angle:90deg;position:relative;width:38px;height:38px;flex:0 0 38px;border:1px solid #777;border-radius:50%;background:#252525;cursor:crosshair;touch-action:none}
+.gradient-angle-wheel::before{content:"";position:absolute;inset:5px;border:1px dotted #777;border-radius:50%}
+.gradient-angle-wheel::after{content:"";position:absolute;left:50%;bottom:50%;height:14px;border-left:2px solid var(--ac);transform:translateX(-50%) rotate(var(--angle));transform-origin:50% 100%}
+.gradient-name-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:8px}
+.gradient-name-row label{margin-top:0}
+.edit-mode{margin-left:4px}
+.edit-mode button{padding:6px 10px;font-size:.78rem}
 .note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
 .note a,.mailbox a{color:var(--gold);font-weight:700}
 .mailbox{background:#2a2412;border:1px solid #5a4a1c;border-radius:8px;padding:10px 12px;font-size:.82rem;line-height:1.6;margin-top:14px;color:var(--tx)}
@@ -229,7 +251,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   </div>
   <div class="pvwrap">
     <div id="prev"></div>
-    <div class="nav"><button type="button" id="pv">◀ 이전</button><span id="count">0 / 0</span><button type="button" id="nx">다음 ▶</button><button type="button" id="resetSlide">초기화</button></div>
+    <div class="nav"><button type="button" id="pv">◀ 이전</button><span id="count">0 / 0</span><button type="button" id="nx">다음 ▶</button><button type="button" id="resetSlide">초기화</button><div class="seg edit-mode" aria-label="미리보기 편집 모드"><button type="button" id="editTogether">다같이 수정</button><button type="button" id="editSeparate" class="on">따로 수정</button></div></div>
   </div>
 </section>
 <div class="splitter" data-split="center-right" aria-label="오른쪽 패널 너비 조절"></div>
@@ -312,9 +334,18 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
       <label>저장된 그라데이션</label>
       <div class="row"><div><select id="savedGradient"><option value="">(선택)</option></select></div><button type="button" id="deleteGradient" disabled>삭제</button></div>
       <div class="gradient-editor" id="barGradientEditor" hidden>
-        <div class="row"><div><label>방향 (°)</label><input type="number" id="barGradientAngle" min="0" max="360" value="90"></div><button type="button" id="addGradientStop">＋ 색상 추가</button></div>
-        <div id="gradientStops"></div>
-        <div class="row"><div><label>그라데이션 이름</label><input type="text" id="gradientName" placeholder="예: 예배 골드"></div><button type="button" id="saveGradient">저장</button></div>
+        <div class="gradient-slider-wrap"><div id="gradientBar" class="gradient-preview" aria-label="그라데이션 위치 편집"><div id="gradientPins" class="gradient-pins"></div></div></div>
+        <div class="gradient-stop-details">
+          <div><label for="selectedStopColor">선택 색상</label><input type="color" id="selectedStopColor" value="#000000"></div>
+          <div><label for="selectedStopAlpha">투명도 <span id="stopAlphaValue">100%</span></label><input type="range" id="selectedStopAlpha" min="0" max="100" value="100"></div>
+          <button type="button" id="deleteSelectedStop">선택 색상 삭제</button>
+        </div>
+        <div class="gradient-angle-row">
+          <div><label>방향</label><div id="gradientAngleWheel" class="gradient-angle-wheel" role="slider" aria-label="그라데이션 방향" aria-valuemin="0" aria-valuemax="360" tabindex="0"></div></div>
+          <div><label for="barGradientAngle">방향 (°)</label><input type="number" id="barGradientAngle" min="0" max="360" value="90"></div>
+        </div>
+        <div class="gradient-name-row"><div><label for="gradientName">그라데이션 이름</label><input type="text" id="gradientName" placeholder="예: 예배 골드"></div><button type="button" id="saveGradient">저장</button></div>
+        <button type="button" id="addGradientStop" style="width:100%;margin-top:8px">＋ 색상 추가</button>
       </div>
       <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-50" max="50"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-50" max="50"></div></div>
       <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="20" max="100"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="15" max="60"></div></div>
@@ -386,10 +417,7 @@ function snapshotState(){
       if(e.type==="file")return m;
       if(e.id)m[e.id]=e.type==="checkbox"?e.checked:e.value;return m;
     },{}),
-    gradient:{angle:$("barGradientAngle").value,stops:[...$("gradientStops").querySelectorAll(".gradient-stop-row")].map(row=>({
-      color:row.querySelector('input[type="color"]').value,
-      position:+row.querySelector('input[type="number"]').value
-    }))}
+    gradient:{angle:$("barGradientAngle").value,stops:readGradientStops()}
   };
 }
 function restoreState(s){
@@ -498,32 +526,52 @@ function readSavedGradients(){
   }
 }
 let savedGradients=readSavedGradients();
+let gradientStops=[{color:"#000000",position:0,alpha:100},{color:"#D1A84E",position:100,alpha:100}];
+let selectedGradientStop=0;
 function normalizeGradientStops(stops){
   const valid=stops.filter(stop=>stop&&/^#[0-9a-f]{6}$/i.test(stop.color)&&Number.isFinite(Number(stop.position)))
-    .map(stop=>({color:stop.color.toUpperCase(),position:Math.max(0,Math.min(100,Number(stop.position)))}))
-    .sort((a,b)=>a.position-b.position);
-  return valid.length>=2?valid:[{color:"#000000",position:0},{color:"#D1A84E",position:100}];
+    .map(stop=>({
+      color:stop.color.toUpperCase(),
+      position:Math.max(0,Math.min(100,Number(stop.position))),
+      alpha:Number.isFinite(Number(stop.alpha))?Math.max(0,Math.min(100,Number(stop.alpha))):100
+    }));
+  return valid.length>=2?valid:[{color:"#000000",position:0,alpha:100},{color:"#D1A84E",position:100,alpha:100}];
 }
 function readGradientStops(){
-  return normalizeGradientStops([...$("gradientStops").querySelectorAll(".gradient-stop-row")].map(row=>({
-    color:row.querySelector('input[type="color"]').value,
-    position:row.querySelector('input[type="number"]').value
-  })));
+  return normalizeGradientStops(gradientStops);
 }
-function renderGradientStops(stops){
-  const target=$("gradientStops");target.innerHTML="";
-  normalizeGradientStops(stops).forEach((stop,index,array)=>{
-    const row=document.createElement("div");row.className="gradient-stop-row";
-    const colorWrap=document.createElement("div"),positionWrap=document.createElement("div");
-    const colorLabel=document.createElement("label");colorLabel.textContent=`색상 ${index+1}`;
-    const color=document.createElement("input");color.type="color";color.value=stop.color; color.setAttribute("aria-label",`그라데이션 색상 ${index+1}`);
-    colorWrap.append(colorLabel,color);
-    const positionLabel=document.createElement("label");positionLabel.textContent="위치 (%)";
-    const position=document.createElement("input");position.type="number";position.min="0";position.max="100";position.step="1";position.value=String(Math.round(stop.position));position.setAttribute("aria-label",`그라데이션 색상 ${index+1} 위치`);
-    positionWrap.append(positionLabel,position);
-    const remove=document.createElement("button");remove.type="button";remove.textContent="삭제";remove.disabled=array.length<=2;remove.dataset.removeGradientStop="";
-    row.append(colorWrap,positionWrap,remove);target.appendChild(row);
+function renderGradientStops(stops,selected=0){
+  gradientStops=normalizeGradientStops(stops);
+  selectedGradientStop=Math.max(0,Math.min(gradientStops.length-1,selected));
+  renderGradientEditor();
+}
+function gradientCss(){
+  return [...gradientStops].sort((a,b)=>a.position-b.position)
+    .map(stop=>`${rgbaForStop(stop)} ${stop.position}%`).join(", ");
+}
+function rgbaForStop(stop){
+  const rgb=stop.color.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
+  return `rgba(${rgb.join(",")},${stop.alpha/100})`;
+}
+function renderGradientEditor(){
+  const bar=$("gradientBar"),pins=$("gradientPins");
+  if(!bar||!pins)return;
+  bar.style.background=`linear-gradient(${$("barGradientAngle").value}deg, ${gradientCss()})`;
+  pins.innerHTML="";
+  gradientStops.forEach((stop,index)=>{
+    const pin=document.createElement("button");
+    pin.type="button";pin.className="gradient-stop-pin"+(index===selectedGradientStop?" selected":"");
+    pin.style.left=stop.position+"%";pin.style.backgroundColor=stop.color;pin.dataset.index=String(index);
+    pin.setAttribute("aria-label",`색상 정지점 ${index+1}, ${Math.round(stop.position)}%`);
+    pins.appendChild(pin);
   });
+  const selected=gradientStops[selectedGradientStop];
+  $("selectedStopColor").value=selected.color;
+  $("selectedStopAlpha").value=String(Math.round(selected.alpha));
+  $("stopAlphaValue").textContent=`${Math.round(selected.alpha)}%`;
+  $("deleteSelectedStop").disabled=gradientStops.length<=2;
+  $("gradientAngleWheel").style.setProperty("--angle",`${+$("barGradientAngle").value||0}deg`);
+  $("gradientAngleWheel").setAttribute("aria-valuenow",String(+$("barGradientAngle").value||0));
 }
 function renderSavedGradients(selectedName){
   const select=$("savedGradient");select.innerHTML='<option value="">(선택)</option>';
@@ -535,6 +583,7 @@ function renderSavedGradients(selectedName){
 }
 function syncGradientEditor(){
   $("barGradientEditor").hidden=$("barStyle").value!=="custom";
+  if(!$("barGradientEditor").hidden)renderGradientEditor();
 }
 function mixColors(first,second){
   const a=first.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
@@ -544,7 +593,7 @@ function mixColors(first,second){
 function barStyleData(){
   const style=$("barStyle").value;
   if(style==="custom"){
-    const stops=readGradientStops().map(stop=>`<stop offset="${stop.position}%" stop-color="${stop.color}"/>`).join("");
+    const stops=[...readGradientStops()].sort((a,b)=>a.position-b.position).map(stop=>`<stop offset="${stop.position}%" stop-color="${stop.color}" stop-opacity="${stop.alpha/100}"/>`).join("");
     const rotate=(+$("barGradientAngle").value||0)-90;
     return svgBase64URI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240"><defs><linearGradient id="custom" x1="0%" y1="0%" x2="100%" y2="0%" gradientTransform="rotate(${rotate} 480 120)">${stops}</linearGradient></defs><rect width="960" height="240" fill="url(#custom)"/></svg>`);
   }
@@ -554,11 +603,61 @@ function barStyleData(){
 function barBackground(){
   if(barimgData)return `url("${barimgData}") center/cover no-repeat`;
   if($("barStyle").value==="custom"){
-    const stops=readGradientStops().map(stop=>`${stop.color} ${stop.position}%`).join(", ");
-    return `linear-gradient(${$("barGradientAngle").value}deg, ${stops})`;
+    return `linear-gradient(${$("barGradientAngle").value}deg, ${gradientCss()})`;
   }
   const style=BAR_STYLES[$("barStyle").value];
   return style?style.css:$("barc").value;
+}
+let editTogether=localStorage.getItem("canticle-preview-edit-mode")==="together";
+let activeSmartGuides={x:false,y:false};
+let suppressNextPreviewClick=false;
+function preventNextPreviewClick(){
+  suppressNextPreviewClick=true;
+  setTimeout(()=>{suppressNextPreviewClick=false},0);
+}
+const positionFields={bx:{kind:"bar",axis:"x"},by:{kind:"bar",axis:"y"},txx:{kind:"text",axis:"x"},txy:{kind:"text",axis:"y"}};
+const positionEditLast={};
+function updateEditModeButtons(){
+  $("editTogether").classList.toggle("on",editTogether);
+  $("editSeparate").classList.toggle("on",!editTogether);
+}
+function setEditMode(together){
+  editTogether=together;
+  try{localStorage.setItem("canticle-preview-edit-mode",together?"together":"separate")}catch(error){console.warn("편집 모드를 저장하지 못했습니다.",error)}
+  updateEditModeButtons();
+}
+updateEditModeButtons();
+function layerCenter(kind,axis){
+  const geo=kind==="bar"?barGeo():textGeo();
+  const offset=kind==="bar"?0:Number($(axis==="x"?"txx":"txy").value)||0;
+  return axis==="x"?(geo.l+geo.w/2+offset/100):(geo.t+geo.h/2+offset/100);
+}
+function snapLayerAxis(kind,axis){
+  const id=kind==="bar"?(axis==="x"?"bx":"by"):(axis==="x"?"txx":"txy");
+  const field=$(id),before=Number(field.value)||0,delta=(.5-layerCenter(kind,axis))*100;
+  if(Math.abs(delta)>1.5)return {snapped:false,delta:0};
+  const min=field.min===""?-50:Number(field.min),max=field.max===""?50:Number(field.max);
+  const after=Math.max(min,Math.min(max,Math.round(before+delta)));
+  field.value=String(after);
+  return {snapped:true,delta:after-before};
+}
+function setSmartGuides(x,y){
+  activeSmartGuides={x:!!x,y:!!y};
+  [ $("prev"), $("stageview") ].forEach(el=>{
+    if(!el)return;
+    let guides=el.querySelector(".smart-guides");
+    if(!guides){guides=document.createElement("div");guides.className="smart-guides";guides.innerHTML="<i class=\"v\"></i><i class=\"h\"></i>";el.appendChild(guides)}
+    guides.classList.toggle("on",activeSmartGuides.x||activeSmartGuides.y);
+    guides.classList.toggle("show-v",activeSmartGuides.x);
+    guides.classList.toggle("show-h",activeSmartGuides.y);
+  });
+}
+function hideSmartGuides(){setSmartGuides(false,false)}
+function moveGroupedAxis(primaryKind,axis,delta){
+  const companion=primaryKind==="bar"?"text":"bar";
+  const id=companion==="bar"?(axis==="x"?"bx":"by"):(axis==="x"?"txx":"txy");
+  const field=$(id),min=field.min===""?-50:Number(field.min),max=field.max===""?50:Number(field.max);
+  field.value=String(Math.max(min,Math.min(max,(Number(field.value)||0)+delta)));
 }
 /* 긴 줄/많은 줄이면 글자를 줄여서 자막바 안에 맞춤 */
 function autoSize(lines,base){
@@ -608,18 +707,26 @@ function paint(el,s,w,out){
   const kk=k*1.3,ang=(+$("sa").value)*Math.PI/180,dist=+$("sd").value,rgb=$("sc").value.match(/\w\w/g).map(x=>parseInt(x,16));
   t.style.textShadow=$("shd").checked?`${Math.cos(ang)*dist*kk}px ${Math.sin(ang)*dist*kk}px ${(+$("sb").value)*kk}px rgba(${rgb},${$("so").value/100})`:"none";
   if(reusable){
+    let guides=el.querySelector(".smart-guides");
+    if(!guides){guides=document.createElement("div");guides.className="smart-guides";guides.innerHTML="<i class=\"v\"></i><i class=\"h\"></i>";el.appendChild(guides)}
+    guides.classList.toggle("on",activeSmartGuides.x||activeSmartGuides.y);
+    guides.classList.toggle("show-v",activeSmartGuides.x);
+    guides.classList.toggle("show-h",activeSmartGuides.y);
     const selectable=[el.querySelector(".bar"),t].filter(Boolean);
     selectable.forEach(item=>{
+      item.onclick=e=>e.stopPropagation();
       item.onpointerdown=e=>{
-        e.preventDefault();
+        e.preventDefault();e.stopPropagation();
         selectable.forEach(x=>x.classList.remove("direct-select"));
         item.classList.add("direct-select");
         const rect=el.getBoundingClientRect();
+        let moved=false;
         if(e.target.classList.contains("resize-handle")){
           const startX=e.clientX,startY=e.clientY;
           const startBW=+$("bw").value||100,startBH=+$("bh").value||29,startTW=+$("txw").value||100,startTH=+$("txh").value||100;
           const resize=ev=>{
             const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
+            moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
             if(item.dataset.kind==="bar"){
               $("bw").value=Math.max(20,Math.min(100,Math.round(startBW+dx)));
               $("bh").value=Math.max(15,Math.min(60,Math.round(startBH+dy)));
@@ -627,9 +734,10 @@ function paint(el,s,w,out){
               $("txw").value=Math.max(50,Math.min(200,Math.round(startTW+dx)));
               $("txh").value=Math.max(50,Math.min(150,Math.round(startTH+dy)));
             }
+            hideSmartGuides();
             schedulePreview();
           };
-          const finishResize=()=>{window.removeEventListener("pointermove",resize);window.removeEventListener("pointerup",finishResize);recordUndo()};
+          const finishResize=()=>{window.removeEventListener("pointermove",resize);window.removeEventListener("pointerup",finishResize);if(moved)preventNextPreviewClick();recordUndo()};
           window.addEventListener("pointermove",resize);
           window.addEventListener("pointerup",finishResize,{once:true});
           return;
@@ -638,17 +746,33 @@ function paint(el,s,w,out){
         const startBX=+$("bx").value||0,startBY=+$("by").value||0,startTX=+$("txx").value||0,startTY=+$("txy").value||0;
         const move=ev=>{
           const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
-          if(item.dataset.kind==="bar"){
-            $("bx").value=Math.max(-50,Math.min(50,Math.round(startBX+dx)));
-            $("by").value=Math.max(-50,Math.min(50,Math.round(startBY+dy)));
+          moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
+          const kind=item.dataset.kind,other=kind==="bar"?"text":"bar";
+          const xId=kind==="bar"?"bx":"txx",yId=kind==="bar"?"by":"txy";
+          if(editTogether){
+            const otherX=other==="bar"?"bx":"txx",otherY=other==="bar"?"by":"txy";
+            $(""+xId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBX:startTX)+dx)));
+            $(""+yId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBY:startTY)+dy)));
+            $(""+otherX).value=Math.max(-50,Math.min(50,Math.round((other==="bar"?startBX:startTX)+dx)));
+            $(""+otherY).value=Math.max(-50,Math.min(50,Math.round((other==="bar"?startBY:startTY)+dy)));
           }else{
-            $("txx").value=Math.max(-50,Math.min(50,Math.round(startTX+dx)));
-            $("txy").value=Math.max(-50,Math.min(50,Math.round(startTY+dy)));
+            $(xId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBX:startTX)+dx)));
+            $(yId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBY:startTY)+dy)));
           }
+          const snapped={x:false,y:false};
+          ["x","y"].forEach(axis=>{
+            let snappedKind=kind,result=snapLayerAxis(kind,axis);
+            if(!result.snapped&&editTogether){snappedKind=other;result=snapLayerAxis(other,axis)}
+            if(result.snapped){
+              snapped[axis]=true;
+              if(editTogether)moveGroupedAxis(snappedKind,axis,result.delta);
+            }
+          });
+          setSmartGuides(snapped.x,snapped.y);
           schedulePreview();
         };
         item.setPointerCapture?.(e.pointerId);
-        const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);recordUndo()};
+        const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);hideSmartGuides();if(moved)preventNextPreviewClick();recordUndo()};
         window.addEventListener("pointermove",move);
         window.addEventListener("pointerup",finish,{once:true});
       };
@@ -683,10 +807,24 @@ function preview(){
   .forEach(i=>{
     const update=()=>{
       if(i==="barStyle"){syncGradientEditor();syncBarColorField()}
+      if(i==="barGradientAngle")renderGradientEditor();
+      if(positionFields[i]){
+        const {kind,axis}=positionFields[i],field=$(i),value=Number(field.value)||0;
+        if(editTogether&&Number.isFinite(positionEditLast[i]))moveGroupedAxis(kind,axis,value-positionEditLast[i]);
+        let snapKind=kind,result=snapLayerAxis(kind,axis);
+        if(!result.snapped&&editTogether){snapKind=kind==="bar"?"text":"bar";result=snapLayerAxis(snapKind,axis)}
+        if(result.snapped&&editTogether)moveGroupedAxis(snapKind,axis,result.delta);
+        positionEditLast[i]=Number(field.value)||0;
+        setSmartGuides(axis==="x"&&result.snapped,axis==="y"&&result.snapped);
+      }
       preview();recordUndo();
     };
     $(i).addEventListener("input",update);
     $(i).addEventListener("change",update);
+    if(positionFields[i]){
+      $(i).addEventListener("focus",()=>{positionEditLast[i]=Number($(i).value)||0});
+      $(i).addEventListener("blur",()=>{delete positionEditLast[i];hideSmartGuides()});
+    }
   });
 function persistSavedGradients(next,selectedName){
   try{
@@ -696,29 +834,87 @@ function persistSavedGradients(next,selectedName){
     alert("그라데이션을 저장하지 못했습니다: "+error.message);return false;
   }
 }
-$("gradientStops").addEventListener("input",e=>{
-  if(!(e.target.matches('input[type="color"]')||e.target.matches('input[type="number"]')))return;
-  $("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+function activateCustomGradient(){
+  $("barStyle").value="custom";syncGradientEditor();syncBarColorField();
+}
+function setGradientAngleFromPointer(event){
+  const wheel=$("gradientAngleWheel"),rect=wheel.getBoundingClientRect();
+  const angle=(Math.atan2(event.clientY-(rect.top+rect.height/2),event.clientX-(rect.left+rect.width/2))*180/Math.PI+90+360)%360;
+  $("barGradientAngle").value=String(Math.round(angle));
+  renderGradientEditor();activateCustomGradient();schedulePreview();
+}
+$("gradientBar").addEventListener("click",e=>{
+  if(e.target!==$("gradientBar"))return;
+  const rect=$("gradientBar").getBoundingClientRect();
+  const position=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+  const nearest=gradientStops.reduce((best,stop,index)=>Math.abs(stop.position-position)<Math.abs(gradientStops[best].position-position)?index:best,0);
+  gradientStops.push({color:gradientStops[nearest].color,alpha:gradientStops[nearest].alpha,position});
+  selectedGradientStop=gradientStops.length-1;renderGradientEditor();activateCustomGradient();preview();recordUndo();
 });
-$("gradientStops").addEventListener("change",e=>{
-  if(!(e.target.matches('input[type="color"]')||e.target.matches('input[type="number"]')))return;
-  preview();recordUndo();
+$("gradientPins").addEventListener("pointerdown",e=>{
+  const pin=e.target.closest(".gradient-stop-pin");if(!pin)return;
+  e.preventDefault();e.stopPropagation();
+  selectedGradientStop=Number(pin.dataset.index);renderGradientEditor();
+  const bar=$("gradientBar"),rect=bar.getBoundingClientRect(),editor=$("barGradientEditor");
+  let changed=false,removeStop=false;
+  const move=ev=>{
+    const position=Math.max(0,Math.min(100,(ev.clientX-rect.left)/rect.width*100));
+    removeStop=ev.clientY>rect.bottom+18&&gradientStops.length>2;
+    editor.classList.toggle("dragging-delete",removeStop);
+    if(removeStop)return;
+    gradientStops[selectedGradientStop].position=position;
+    changed=true;renderGradientEditor();activateCustomGradient();schedulePreview();
+  };
+  const finish=()=>{
+    window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);
+    editor.classList.remove("dragging-delete");
+    if(removeStop&&gradientStops.length>2){
+      gradientStops.splice(selectedGradientStop,1);
+      selectedGradientStop=Math.max(0,selectedGradientStop-1);changed=true;
+    }
+    if(changed){renderGradientEditor();activateCustomGradient();preview();recordUndo()}
+  };
+  window.addEventListener("pointermove",move);
+  window.addEventListener("pointerup",finish,{once:true});
 });
-$("gradientStops").addEventListener("click",e=>{
-  const remove=e.target.closest("[data-remove-gradient-stop]");if(!remove)return;
-  const stops=readGradientStops(),index=[...$("gradientStops").querySelectorAll(".gradient-stop-row")].indexOf(remove.closest(".gradient-stop-row"));
-  if(stops.length<=2)return;
-  stops.splice(index,1);renderGradientStops(stops);$("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+$("selectedStopColor").addEventListener("input",()=>{
+  gradientStops[selectedGradientStop].color=$("selectedStopColor").value.toUpperCase();
+  activateCustomGradient();renderGradientEditor();schedulePreview();
+});
+$("selectedStopColor").addEventListener("change",()=>{preview();recordUndo()});
+$("selectedStopAlpha").addEventListener("input",()=>{
+  const alpha=+$("selectedStopAlpha").value;
+  gradientStops[selectedGradientStop].alpha=alpha;$("stopAlphaValue").textContent=`${alpha}%`;
+  activateCustomGradient();renderGradientEditor();schedulePreview();
+});
+$("selectedStopAlpha").addEventListener("change",()=>{preview();recordUndo()});
+$("deleteSelectedStop").onclick=()=>{
+  if(gradientStops.length<=2)return;
+  gradientStops.splice(selectedGradientStop,1);selectedGradientStop=Math.max(0,selectedGradientStop-1);
+  activateCustomGradient();renderGradientEditor();preview();recordUndo();
+};
+$("gradientAngleWheel").addEventListener("pointerdown",e=>{
+  e.preventDefault();setGradientAngleFromPointer(e);
+  const move=ev=>setGradientAngleFromPointer(ev);
+  const finish=()=>{window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",finish);preview();recordUndo()};
+  window.addEventListener("pointermove",move);window.addEventListener("pointerup",finish,{once:true});
+});
+$("gradientAngleWheel").addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
+  e.preventDefault();
+  const delta=e.key==="ArrowLeft"||e.key==="ArrowDown"?-1:1;
+  $("barGradientAngle").value=String(Math.max(0,Math.min(360,(+$("barGradientAngle").value||0)+delta)));
+  activateCustomGradient();renderGradientEditor();preview();recordUndo();
 });
 $("addGradientStop").onclick=()=>{
   const stops=readGradientStops();
-  let gap=0,position=50,color="#FFFFFF";
+  let gap=0,position=50,color="#FFFFFF",alpha=100;
   for(let i=1;i<stops.length;i++){
     const currentGap=stops[i].position-stops[i-1].position;
-    if(currentGap>gap){gap=currentGap;position=(stops[i].position+stops[i-1].position)/2;color=mixColors(stops[i-1].color,stops[i].color)}
+    if(currentGap>gap){gap=currentGap;position=(stops[i].position+stops[i-1].position)/2;color=mixColors(stops[i-1].color,stops[i].color);alpha=(stops[i-1].alpha+stops[i].alpha)/2}
   }
   if(gap<2){alert("색상 위치 사이에 더 추가할 공간이 없습니다.");return}
-  stops.push({color,position});renderGradientStops(stops);$("barStyle").value="custom";syncGradientEditor();syncBarColorField();preview();recordUndo();
+  stops.push({color,alpha,position});renderGradientStops(stops,stops.length-1);activateCustomGradient();preview();recordUndo();
 };
 $("savedGradient").onchange=()=>{
   $("deleteGradient").disabled=!$("savedGradient").value;
@@ -742,6 +938,8 @@ $("deleteGradient").onclick=()=>{
 };
 $("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
 $("nx").onclick=()=>{cur=cur+1;preview()};
+$("editTogether").onclick=()=>setEditMode(true);
+$("editSeparate").onclick=()=>setEditMode(false);
 $("resetSlide").onclick=()=>{
   ["txx","txy","txh","txw","txr","bx","by","bw","bh","br","ls","per","sa","so","sb","sd"].forEach(id=>{
     const defaults={txx:"0",txy:"0",txh:"100",txw:"100",txr:"0",bx:"0",by:"0",bw:"100",bh:"29",br:"0",ls:"0",per:"2",sa:"45",so:"70",sb:"6",sd:"3"};
@@ -989,8 +1187,12 @@ function openStage(){stageOn=true;$("stage").style.display="flex";paintStage();
   try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function closeStage(){stageOn=false;$("stage").style.display="none";try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 $("fs").onclick=openStage;$("stageX").onclick=e=>{e.stopPropagation();closeStage()};
-$("stageview").onclick=()=>{cur++;preview()};
-$("prev").onclick=()=>{if(view==="out"){cur++;preview()}};
+function advancePreview(e){
+  if(suppressNextPreviewClick){suppressNextPreviewClick=false;e.preventDefault();e.stopPropagation();return}
+  cur++;preview();
+}
+$("stageview").onclick=advancePreview;
+$("prev").onclick=e=>{if(view==="out")advancePreview(e)};
 document.addEventListener("fullscreenchange",()=>{if(stageOn&&!document.fullscreenElement)closeStage();else preview()});
 $("guideBtn").onclick=()=>$("guide").showModal();
 $("guideClose").onclick=()=>$("guide").close();
