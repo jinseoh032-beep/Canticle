@@ -1,9 +1,11 @@
 const { app, BrowserWindow, shell, dialog, ipcMain } = require("electron");
 const path = require("path");
 const fs = require("fs");
-const AdmZip = require("adm-zip");
+const os = require("os");
 const crypto = require("crypto");
 const { autoUpdater } = require("electron-updater");
+const { extractPptxContent } = require("./score-import");
+const { convertLegacyPpt } = require("./ppt-import");
 app.setName("Canticle");
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -30,11 +32,23 @@ const CURRENT_RELEASE_NOTES=[
   "글자와 자막바를 각각 선택해 이동·회전하고, 선택한 슬라이드 또는 전체 슬라이드에 설정을 적용할 수 있습니다.",
   "PPTX, ProPresenter/HolySoft/OpenLP 텍스트, PNG 묶음, PDF, 라이브 전체화면 내보내기를 추가했습니다.",
   "레이어를 마우스 오른쪽 버튼으로 앞/뒤에 배치하고, 각 파일을 바탕화면 기준 저장 창으로 저장합니다.",
-  "새 업데이트를 발견하면 지금/나중/예약을 선택하고, 다운로드 진행률과 자동 설치를 확인할 수 있습니다."
+  "새 업데이트를 발견하면 지금/나중/예약을 선택하고, 다운로드 진행률과 자동 설치를 확인할 수 있습니다.",
+  "배경 이미지와 자막바 이미지를 따로 이동·회전·크기 조절하고, 미리보기 카드에서 자막 모드를 고를 수 있습니다.",
+  "자막바·글자 애니메이션을 미리보기와 PowerPoint에 적용하고, 그림 가사 OCR과 구형 .ppt 자동 변환을 지원합니다."
 ];
 
 function sendUpdate(channel,data){
   if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send(channel,data);
+}
+
+function getLocalOcrWorkerPath(){
+  const relativePath=path.join("node_modules","tesseract.js","src","worker-script","node","index.js");
+  const candidates=app.isPackaged
+    ? [path.join(`${app.getAppPath()}.unpacked`,relativePath),path.join(app.getAppPath(),relativePath)]
+    : [path.join(app.getAppPath(),relativePath)];
+  const workerPath=candidates.find(candidate=>fs.existsSync(candidate));
+  if(!workerPath)throw new Error("로컬 OCR 작업 파일을 찾을 수 없습니다.");
+  return workerPath;
 }
 
 function compareVersions(first,second){
@@ -430,25 +444,56 @@ app.whenReady().then(() => {
   ipcMain.handle("import-ppt-score", async ()=>{
     const picked=await dialog.showOpenDialog(mainWindow,{title:"악보 PPT 선택 (여러 파일 가능)",filters:[{name:"PowerPoint",extensions:["pptx","ppt"]}],properties:["openFile","multiSelections"]});
     if(picked.canceled)return {canceled:true};
-    const allLyrics=[],allSlides=[];
+    const allLyrics=[],warnings=[];
+    let imageSlides=0;
     let title="";
     for(const filePath of picked.filePaths){
-      const zip=new AdmZip(filePath);
-      const entries=zip.getEntries().filter(e=>/^ppt\/slides\/slide\d+\.xml$/i.test(e.entryName)).sort((a,b)=>{
-        const na=Number(a.entryName.match(/slide(\d+)/)?.[1]||0),nb=Number(b.entryName.match(/slide(\d+)/)?.[1]||0);return na-nb;
-      });
-      const slides=[];
-      for(const entry of entries){
-        const xml=entry.getData().toString("utf8");
-        const lines=[...xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/gi)].map(m=>m[1].replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&apos;/g,"'").trim()).filter(Boolean);
-        const text=lines.join("\n").trim();
-        if(text)slides.push(text);
+      const temporaryDirectory=fs.mkdtempSync(path.join(os.tmpdir(),"canticle-ppt-import-"));
+      let sourcePath=filePath;
+      try{
+        if(path.extname(filePath).toLowerCase()===".ppt"){
+          sourcePath=await convertLegacyPpt(filePath,temporaryDirectory);
+        }
+        const result=extractPptxContent(sourcePath);
+        imageSlides+=result.imageSlides;
+        if(result.skippedImages)warnings.push(`지원하지 않거나 제한 크기를 넘은 그림 ${result.skippedImages}개는 OCR에서 제외했습니다.`);
+        const slideLyrics=[];
+        let worker=null;
+        try{
+          for(const slide of result.slides){
+            const parts=[slide.text];
+            for(const image of slide.images){
+              try{
+                if(!worker){
+                  const {createWorker}=require("tesseract.js");
+                  worker=await createWorker("kor+eng",1,{
+                    langPath:"https://tessdata.projectnaptha.com/4.0.0",
+                    workerPath:getLocalOcrWorkerPath(),
+                    cachePath:path.join(app.getPath("userData"),"ocr-models"),
+                    cacheMethod:"write"
+                  });
+                }
+                const recognition=await worker.recognize(image);
+                const detected=recognition.data.text.trim();
+                if(detected)parts.push(detected);
+              }catch(error){
+                warnings.push(`그림 속 글자 OCR을 완료하지 못했습니다: ${error.message}`);
+                break;
+              }
+            }
+            const text=parts.filter(Boolean).join("\n").trim();
+            if(text)slideLyrics.push(text);
+          }
+        }finally{
+          if(worker)await worker.terminate();
+        }
+        allLyrics.push(slideLyrics.join("\n\n"));
+        if(!title)title=path.basename(filePath,path.extname(filePath));
+      }finally{
+        fs.rmSync(temporaryDirectory,{recursive:true,force:true});
       }
-      allLyrics.push(slides.join("\n\n"));
-      allSlides.push(slides.length);
-      if(!title)title=path.basename(filePath,path.extname(filePath));
     }
-    return {lyrics:allLyrics.join("\n\n"),title,count:allSlides.reduce((a,b)=>a+b,0)};
+    return {lyrics:allLyrics.filter(Boolean).join("\n\n"),title,imageSlides,warnings:[...new Set(warnings)]};
   });
 
   ipcMain.handle("check-updates", async ()=>{

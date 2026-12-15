@@ -21,6 +21,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: Build Windows installer
         run: npm run dist -- --publish never
       - name: Verify Windows update metadata
@@ -52,6 +53,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: Create macOS icon
         shell: bash
         run: |

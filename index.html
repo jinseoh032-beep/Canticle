@@ -27,7 +27,10 @@ body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:#121212;co
 #layerMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px}
 #layerMenu button:hover{background:#343434;border-color:transparent}
 .resize-handle,.rotate-handle{position:absolute;display:none;z-index:7;border:2px solid #101818;background:#42e5c4;box-shadow:0 0 0 1px #fff}
-.resize-handle{width:13px;height:13px;right:-6px;bottom:-6px;border-radius:50%;cursor:nwse-resize}
+.resize-handle{width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%)}
+.resize-handle[data-handle="nw"]{left:0;top:0;cursor:nwse-resize}.resize-handle[data-handle="n"]{left:50%;top:0;cursor:ns-resize}.resize-handle[data-handle="ne"]{left:100%;top:0;cursor:nesw-resize}
+.resize-handle[data-handle="w"]{left:0;top:50%;cursor:ew-resize}.resize-handle[data-handle="e"]{left:100%;top:50%;cursor:ew-resize}
+.resize-handle[data-handle="sw"]{left:0;top:100%;cursor:nesw-resize}.resize-handle[data-handle="s"]{left:50%;top:100%;cursor:ns-resize}.resize-handle[data-handle="se"]{left:100%;top:100%;cursor:nwse-resize}
 .rotate-handle{width:20px;height:20px;left:50%;top:-27px;transform:translateX(-50%);border-radius:50%;cursor:grab}
 .rotate-handle::after{content:"↻";position:absolute;inset:-1px 0 0;text-align:center;color:#10201d;font-size:15px;line-height:17px;font-weight:700}
 .direct-select .resize-handle,.direct-select .rotate-handle{display:block}
@@ -76,9 +79,13 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 #prev{position:relative;aspect-ratio:var(--preview-ratio,16/9);width:86%;max-width:none;flex:0 0 auto;margin:0 auto;background:#000;background-size:cover;background-position:center;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.6)}
 .pvwrap{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
 .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;z-index:5}
-.bar,.pt{position:absolute;transition:left 80ms ease-out,top 80ms ease-out,width 80ms ease-out,height 80ms ease-out,transform 80ms ease-out,font-size 80ms ease-out}
+.bar,.pt,.background-image-layer{position:absolute;transition:left 80ms ease-out,top 80ms ease-out,width 80ms ease-out,height 80ms ease-out,transform 80ms ease-out,font-size 80ms ease-out}
+.background-image-layer{background-position:center;background-size:cover;background-repeat:no-repeat;z-index:1}
+.background-image-layer .rotate-handle{top:8px}
+#prev.select-background .bar,#prev.select-background .bar *,#prev.select-background .pt,#prev.select-background .pt *{pointer-events:none}
+#prev.select-bar .pt,#prev.select-bar .pt *{pointer-events:none}
 .pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:visible;word-break:keep-all;pointer-events:none}
-.pt .text-content{display:block;min-width:0;max-width:100%;height:100%;overflow:hidden;pointer-events:auto}
+.pt .text-content{display:flex;align-items:center;min-width:0;max-width:100%;height:100%;overflow:hidden;pointer-events:auto}
 .pt .resize-handle,.pt .rotate-handle{pointer-events:auto}
 .smart-guides{position:absolute;inset:0;display:none;pointer-events:none;z-index:4}
 .smart-guides.on{display:block}
@@ -88,10 +95,22 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .smart-guides.show-v .v,.smart-guides.show-h .h{display:block}
 #stage{display:none;position:fixed;inset:0;z-index:100;background:#000;align-items:center;justify-content:center}
 #stageview{position:relative;width:auto;height:auto;max-width:100vw;max-height:100vh;aspect-ratio:var(--preview-ratio,16/9);overflow:hidden;cursor:pointer}
+#stageview .bar,#stageview .pt,#stageview .pt *,#stageview .background-image-layer,#stageview .background-image-layer *{pointer-events:none}
 #stageX{position:absolute;top:12px;right:12px;z-index:5;opacity:0;transition:.2s}#stage:hover #stageX{opacity:.9}
 .nav{display:flex;flex:0 0 auto;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:10px 0 0;color:var(--mu);max-width:100%}
 .nav button{padding:6px 14px}
 .nav #resetSlide{background:#5c1717;border-color:#a64a4a}
+.slide-memo{width:86%;margin:10px auto 0}
+.slide-memo-head{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--lb)}
+.slide-memo-head input{width:40px;height:28px}
+.slide-memo textarea{height:74px;margin-top:4px}
+.font-size-picker{position:relative;display:flex}
+.font-size-picker input[type=number]{border-radius:6px 0 0 6px}
+.font-size-picker>button{padding:4px 10px;border-radius:0 6px 6px 0}
+.font-size-options{position:absolute;top:100%;left:0;right:0;z-index:40;max-height:180px;overflow-y:auto;background:var(--p2);border:1px solid var(--ln);border-radius:0 0 6px 6px;box-shadow:0 4px 10px #0008}
+.font-size-options[hidden]{display:none}
+.font-size-options button{display:block;width:100%;border:0;border-radius:0;text-align:left;padding:5px 8px}
+.font-size-options button:hover,.font-size-options button:focus{background:#444}
 .slide-edit-scope{margin:8px 0 10px;padding:0 2px}
 .slide-edit-scope>label{margin:0 0 5px;font-size:.72rem}
 .slide-edit-scope .seg{flex-direction:column;width:100%}
@@ -150,6 +169,12 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .gradient-template-bar{display:block;width:100%;height:15px;border:1px solid #ffffff66;border-radius:3px;box-shadow:0 2px 6px #0009}
 .gradient-template-name{display:block;margin-top:5px;font-size:.72rem;color:var(--tx);text-align:center}
 .gradient-template-card.selected{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.mode-preview{position:relative;display:block;height:56px;border-radius:4px;background:linear-gradient(135deg,#405260,#19232b);overflow:hidden}
+.mode-preview .mode-bar{position:absolute;bottom:5px;left:0;width:100%;height:17px;background:#000a}
+.mode-preview .mode-words{position:absolute;bottom:8px;left:0;width:100%;color:white;text-align:center;text-shadow:0 1px 3px #000;font-size:10px;font-weight:bold}
+.mode-preview.center .mode-words{bottom:22px}
+.mode-preview.left .mode-bar{width:70%}
+.mode-preview.left .mode-words{left:5px;width:65%;text-align:left}
 .edit-mode{margin-left:4px}
 .edit-mode button{padding:6px 10px;font-size:.78rem}
 .note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
@@ -182,6 +207,19 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   .slide-edit-scope .seg{flex-direction:row}
   .srow{margin:0 4px 0 0;flex:0 0 auto}.thumb{width:96px}
   .tabs{top:0}
+}
+function playEntrance(element,effect){
+  if(!element)return;
+  element.getAnimations().forEach(animation=>animation.cancel());
+  if(!effect||effect==="none")return;
+  const opacity=Number(getComputedStyle(element).opacity)||1;
+  const keyframes={
+    fade:[{opacity:0},{opacity}],
+    fly:[{opacity:0,translate:"0 35%"},{opacity,translate:"0 0"}],
+    wipe:[{opacity:1,clipPath:"inset(0 100% 0 0)"},{opacity:1,clipPath:"inset(0 0 0 0)"}],
+    zoom:[{opacity:0,scale:"0.6"},{opacity,scale:"1"}]
+  }[effect];
+  if(keyframes)element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});
 }
 </style>
 </head>
@@ -240,6 +278,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <button type="button" id="updateNow" class="main">지금 업데이트</button>
   </div>
 </dialog>
+<dialog id="resetChoice">
+  <h3 style="margin-top:0">초기화할 항목 선택</h3>
+  <p>저장된 곡·스타일·그라데이션과 메모장은 유지됩니다.</p>
+  <div class="btns">
+    <button type="button" data-reset="style">스타일·레이아웃만</button>
+    <button type="button" data-reset="songs">제목·가사·곡 목록만</button>
+    <button type="button" data-reset="all">전체 초기화</button>
+    <button type="button" id="resetCancel">취소</button>
+  </div>
+</dialog>
 <div id="layerMenu" role="menu" hidden>
   <button type="button" role="menuitem" data-layer-action="front">맨 앞으로</button>
   <button type="button" role="menuitem" data-layer-action="back">맨 뒤로</button>
@@ -265,7 +313,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <h3 class="pt1">곡 입력</h3>
   <label style="margin-top:0">곡 제목</label>
   <input type="text" id="title" placeholder="예) 주님 한 분만으로">
-  <div class="btns"><button id="gsearch">구글에서 가사 찾기</button><button id="save">가사 저장</button></div>
+  <div class="btns"><button id="gsearch">구글에서 가사 찾기</button><button id="importPpt" type="button">PPT로 글자 불러오기</button><button id="save">가사 저장</button></div>
   <label>가사 (절/후렴 사이에 빈 줄)</label>
   <textarea id="lyrics" placeholder="구글에서 찾은 가사를 여기에 붙여넣으세요"></textarea>
   <label>저장된 곡 불러오기</label>
@@ -322,15 +370,24 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 <section class="center">
   <div class="vbar">
     <div class="seg"><button type="button" id="vEdit" class="on">미리보기 화면</button><button type="button" id="vOut">📺 송출 화면</button></div>
+    <button type="button" id="fs">⛶ 전체화면 송출</button>
     <div id="outtools">
       <select id="outbg"><option value="praise">기본: AI 찬양하는 모습 (그림)</option><option value="cross">십자가와 빛 (그림)</option><option value="custom">내 사진 선택…</option></select>
       <input type="file" id="outimg" accept="image/*">
-      <button type="button" id="fs">⛶ 전체화면 송출</button>
     </div>
   </div>
   <div class="pvwrap">
     <div id="prev"></div>
+    <div class="btns" id="layerSelection" aria-label="편집할 요소 선택">
+      <button type="button" data-select-layer="background" disabled>배경 사진</button>
+      <button type="button" data-select-layer="bar">자막바</button>
+      <button type="button" data-select-layer="text">글자</button>
+    </div>
     <div class="nav"><button type="button" id="pv">◀ 이전</button><span id="count">0 / 0</span><button type="button" id="nx">다음 ▶</button><button type="button" id="resetSlide">초기화</button></div>
+    <div class="slide-memo">
+      <div class="slide-memo-head"><label for="slideMemo">슬라이드 고정 메모장</label><label for="memoColor">글자 색</label><input id="memoColor" type="color" value="#ffffff"></div>
+      <textarea id="slideMemo" placeholder="예배 순서나 인도자 멘트를 적어주세요"></textarea>
+    </div>
   </div>
 </section>
 <div class="splitter" data-split="center-right" aria-label="오른쪽 패널 너비 조절"></div>
@@ -364,8 +421,13 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     </div></div>
     <div class="btns" style="margin-top:6px"><button type="button" id="localfonts">내 컴퓨터 글꼴 불러오기</button></div>
     <div class="row">
-      <div><label>글자 크기</label><input type="number" id="size" value="54" min="16" max="120"></div>
-      <div><label>자동 크기</label><select id="auto"><option value="1">긴 줄 자동 줄임</option><option value="0">없음</option></select></div>
+      <div><label for="size">글자 크기</label><div class="font-size-picker">
+        <input type="number" id="size" value="54" min="16" max="120">
+        <button type="button" id="fontSizeToggle" aria-label="추천 글자 크기 열기" aria-expanded="false" aria-controls="fontSizeOptions">▾</button>
+        <div id="fontSizeOptions" class="font-size-options" aria-label="추천 글자 크기" hidden>
+          <button type="button">24</button><button type="button">28</button><button type="button">32</button><button type="button">36</button><button type="button">40</button><button type="button">48</button><button type="button">54</button><button type="button">60</button><button type="button">72</button><button type="button">80</button><button type="button">96</button>
+        </div>
+      </div></div>
     </div>
     <div class="tbtns">
       <button type="button" class="tbtn" data-for="bold"><b>B</b></button>
@@ -386,18 +448,19 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 
     <div class="sect on"><div class="sh"><span>정렬 · 자막 모드</span></div><div class="sb">
       <label>자막 모드</label>
-      <select id="mode"><option value="bottom">아래 띠 (가운데 정렬) · 크로마키 추천</option><option value="left">왼쪽 아래 (왼쪽 정렬)</option><option value="center">화면 중앙</option></select>
+      <select id="mode"><option value="bottom">하단 자막바 모드</option><option value="center">화면 중앙 (자막바 없음)</option><option value="bottomText">하단 띠 글자 전용 (자막바 없음)</option><option value="left">왼쪽 아래 (자막바 있음)</option><option value="leftText">왼쪽 아래 (자막바 없음)</option></select>
+      <div id="modeTemplates" class="gradient-template-grid" aria-label="자막 모드 미리보기"></div>
     </div></div>
     <div class="sect on"><div class="sh"><span>텍스트</span></div><div class="sb">
       <div class="row"><div><label>문자 간격</label><input type="number" id="ls" value="0" min="-5" max="30"></div><div><label>슬라이드당 줄</label><input type="number" id="per" value="2" min="1" max="6"></div></div>
       <div class="row">
-        <div><label>가로 위치 (%)</label><input type="number" id="txx" value="0" min="-50" max="50"></div>
-        <div><label>세로 위치 (%)</label><input type="number" id="txy" value="0" min="-50" max="50"></div>
-        <div><label>글자 세로 높이 (%)</label><input type="number" id="txh" value="100" min="50" max="150"></div>
+        <div><label>가로 위치 (%)</label><input type="number" id="txx" value="0" min="-200" max="200"></div>
+        <div><label>세로 위치 (%)</label><input type="number" id="txy" value="0" min="-200" max="200"></div>
+        <div><label>글자 상자 높이 (%)</label><input type="number" id="txh" value="100" min="5" max="400"></div>
       </div>
       <div class="row">
-        <div><label>가로 늘림 (%)</label><input type="number" id="txw" value="100" min="50" max="200"></div>
-        <div><label>회전 (°)</label><input type="number" id="txr" value="0" min="-45" max="45"></div>
+        <div><label>글자 상자 너비 (%)</label><input type="number" id="txw" value="100" min="5" max="400"></div>
+        <div><label>회전 (°)</label><input type="number" id="txr" value="0" min="-180" max="180"></div>
       </div>
       <div class="chk"><label><input type="checkbox" id="tsl" checked>곡마다 제목 슬라이드</label></div>
     </div></div>
@@ -421,12 +484,22 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <div class="sect on"><div class="sh"><span>이미지 / 배경 소스 관리</span></div><div class="sb">
       <label for="sourceImg">배경 및 자막바 이미지 불러오기</label><input type="file" id="sourceImg" accept="image/*">
       <button type="button" id="clearSource" style="margin-top:6px;width:100%">배경 및 자막바 이미지 제거</button>
+      <div class="row"><div><label>배경 가로 위치 (%)</label><input type="number" id="ix" value="0" min="-200" max="200"></div><div><label>배경 세로 위치 (%)</label><input type="number" id="iy" value="0" min="-200" max="200"></div></div>
+      <div class="row"><div><label>배경 너비 (%)</label><input type="number" id="iw" value="100" min="5" max="400"></div><div><label>배경 높이 (%)</label><input type="number" id="ih" value="100" min="5" max="400"></div></div>
+      <label>배경 회전 (°)</label><input type="number" id="ir" value="0" min="-180" max="180">
+    </div></div>
+    <div class="sect on"><div class="sh"><span>애니메이션</span></div><div class="sb">
+      <label for="barAnimation">자막바 애니메이션</label>
+      <select id="barAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
+      <label for="textAnimation">글자 애니메이션</label>
+      <select id="textAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
+      <div class="note">미리보기와 전체 화면에 적용됩니다. PowerPoint 슬라이드 쇼에서는 각 효과가 클릭할 때 재생됩니다.</div>
     </div></div>
     <div class="sect hastg"><div class="sh"><span>단색 자막바</span><label class="tg"><input type="checkbox" id="usebar" checked><i></i></label></div><div class="sb">
       <div id="barColorField"><label>자막바 색</label><input type="color" id="barc" value="#000000"></div>
-      <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-50" max="50"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-50" max="50"></div></div>
-      <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="20" max="100"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="15" max="60"></div></div>
-      <div class="row"><div><label>회전 (°)</label><input type="number" id="br" value="0" min="-45" max="45"></div><div><label>진하기 (%)</label><input type="number" id="op" value="65" min="0" max="100"></div></div>
+      <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-200" max="200"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-200" max="200"></div></div>
+      <div class="row"><div><label>너비 (%)</label><input type="number" id="bw" value="100" min="5" max="400"></div><div><label>높이 (%)</label><input type="number" id="bh" value="29" min="1" max="200"></div></div>
+      <div class="row"><div><label>회전 (°)</label><input type="number" id="br" value="0" min="-180" max="180"></div><div><label>진하기 (%)</label><input type="number" id="op" value="65" min="0" max="100"></div></div>
     </div></div>
     <div class="sect hastg"><div class="sh"><span>자막바 그라데이션</span><label class="tg"><input type="checkbox" id="useGradient"><i></i></label></div><div class="sb">
       <div class="note" style="margin:0 0 8px">그라데이션을 켜면 단색 자막바 대신 그라데이션만 표시됩니다.</div>
@@ -465,6 +538,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
 </section>
 </main>
 
+<script src="pptx-animation.js"></script>
 <script>/* ===== AI가 그린 임시 배경 (그림, 사진 아님) ===== */
 const rnd=n=>{const x=Math.sin(n*12.9898)*43758.5453;return x-Math.floor(x)};
 const svgURI=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
@@ -512,7 +586,7 @@ let lastUndoState="";
 let slideEditScope=localStorage.getItem("canticle-slide-edit-scope-v1")==="single"?"single":"all";
 let activeSlideKey="",selectedLayer="text",modifierLayerSelection=false,layerOrder=["bar","text"],globalSlideSettings=null,slideOverrides={};
 try{slideOverrides=JSON.parse(localStorage.getItem("canticle-slide-overrides-v1")||"{}")}catch(error){console.error("슬라이드별 설정을 읽지 못했습니다.",error)}
-const slideStyleIds=["font","size","auto","bold","italic","ul","st","mode","textAlign","color","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
+const slideStyleIds=["font","size","bold","italic","ul","st","mode","textAlign","color","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","ix","iy","iw","ih","ir","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barAnimation","textAnimation","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
 const stylePresetsStorageKey="canticle-style-presets-v1";
 function readStylePresets(){
   try{
@@ -601,7 +675,7 @@ function applySlideStyle(style){
     $("textGradientAngle").value=style.textGradient.angle;
     renderTextGradientStops(style.textGradient.stops);
   }
-  syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();
+  syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();syncModeTemplates();
 }
 function persistSlideSettings(){
   const style=captureSlideStyle();
@@ -721,11 +795,20 @@ function barGeo(){
   const bh=(+$("bh").value||29)/100,m=$("mode").value;
   const bx=(+$("bx").value||0)/100,by=(+$("by").value||0)/100;
   const bw=(+$("bw").value||100)/100;
-  return {l:bx,w:(m==="left"?0.7:1)*bw,t:(m==="center"?(1-bh)/2:1-bh)+by,h:bh,align:m==="left"?"left":"center"};
+  return {l:bx,w:(m==="left"||m==="leftText"?0.7:1)*bw,t:(m==="center"?(1-bh)/2:1-bh)+by,h:bh,align:m==="left"||m==="leftText"?"left":"center"};
+}
+function imageGeo(){
+  return {l:(+$("ix").value||0)/100,t:(+$("iy").value||0)/100,w:(+$("iw").value||100)/100,h:(+$("ih").value||100)/100};
+}
+function barVisible(){
+  const mode=$("mode").value;
+  return mode!=="center"&&mode!=="bottomText"&&mode!=="leftText"&&($("usebar").checked||$("useGradient").checked);
 }
 function textGeo(){
   const m=$("mode").value;
-  return {l:0,w:m==="left"?0.7:1,t:m==="center"?0.38:0.73,h:0.24,align:$("textAlign").value|| (m==="left"?"left":"center")};
+  return {l:(+$("txx").value||0)/100,w:(m==="left"||m==="leftText"?0.7:1)*(+$("txw").value||100)/100,
+    t:(m==="center"?0.38:0.73)+(+$("txy").value||0)/100,h:0.24*(+$("txh").value||100)/100,
+    align:$("textAlign").value|| (m==="left"||m==="leftText"?"left":"center")};
 }
 const GRADIENT_TEMPLATES=[
   {name:"골드 쉐이드",angle:110,stops:[{color:"#5B4219",position:0},{color:"#D1A84E",position:48},{color:"#594016",position:100}]},
@@ -886,6 +969,37 @@ function renderGradientTemplateGallery(targetId,targetKind){
     gallery.appendChild(button);
   });
 }
+function renderModeTemplates(){
+  const gallery=$("modeTemplates");
+  gallery.innerHTML="";
+  [...$("mode").options].forEach(option=>{
+    const button=document.createElement("button");
+    button.type="button";button.className="gradient-template-card";
+    button.dataset.mode=option.value;
+    button.setAttribute("aria-label",`${option.textContent} 선택`);
+    const art=document.createElement("span");
+    art.className="mode-preview"+(option.value==="center"?" center":"")+(option.value.startsWith("left")?" left":"");
+    if(option.value==="bottom"||option.value==="left"){
+      const bar=document.createElement("span");bar.className="mode-bar";art.appendChild(bar);
+    }
+    const words=document.createElement("span");words.className="mode-words";words.textContent="자막 미리보기";art.appendChild(words);
+    const name=document.createElement("span");name.className="gradient-template-name";name.textContent=option.textContent;
+    button.append(art,name);
+    button.onclick=()=>{
+      $("mode").value=option.value;
+      $("mode").dispatchEvent(new Event("input",{bubbles:true}));
+    };
+    gallery.appendChild(button);
+  });
+  syncModeTemplates();
+}
+function syncModeTemplates(){
+  $("modeTemplates").querySelectorAll("button").forEach(button=>{
+    const selected=button.dataset.mode===$("mode").value;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+}
 function mixColors(first,second){
   const a=first.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
   const b=second.slice(1).match(/.{2}/g).map(part=>parseInt(part,16));
@@ -914,14 +1028,13 @@ function preventNextPreviewClick(){
   suppressNextPreviewClick=true;
   setTimeout(()=>{suppressNextPreviewClick=false},0);
 }
-const positionFields={bx:{kind:"bar",axis:"x"},by:{kind:"bar",axis:"y"},txx:{kind:"text",axis:"x"},txy:{kind:"text",axis:"y"}};
+const positionFields={bx:{kind:"bar",axis:"x"},by:{kind:"bar",axis:"y"},txx:{kind:"text",axis:"x"},txy:{kind:"text",axis:"y"},ix:{kind:"background",axis:"x"},iy:{kind:"background",axis:"y"}};
 function layerCenter(kind,axis){
-  const geo=kind==="bar"?barGeo():textGeo();
-  const offset=kind==="bar"?0:Number($(axis==="x"?"txx":"txy").value)||0;
-  return axis==="x"?(geo.l+geo.w/2+offset/100):(geo.t+geo.h/2+offset/100);
+  const geo=kind==="bar"?barGeo():kind==="background"?imageGeo():textGeo();
+  return axis==="x"?geo.l+geo.w/2:geo.t+geo.h/2;
 }
 function snapLayerAxis(kind,axis){
-  const id=kind==="bar"?(axis==="x"?"bx":"by"):(axis==="x"?"txx":"txy");
+  const id=kind==="bar"?(axis==="x"?"bx":"by"):kind==="background"?(axis==="x"?"ix":"iy"):(axis==="x"?"txx":"txy");
   const field=$(id),before=Number(field.value)||0,delta=(.5-layerCenter(kind,axis))*100;
   if(Math.abs(delta)>1.5)return {snapped:false,delta:0};
   const min=field.min===""?-50:Number(field.min),max=field.max===""?50:Number(field.max);
@@ -941,15 +1054,21 @@ function setSmartGuides(x,y){
   });
 }
 function hideSmartGuides(){setSmartGuides(false,false)}
-/* 긴 줄/많은 줄이면 글자를 줄여서 자막바 안에 맞춤 */
-function autoSize(lines,base){
-  if($("auto").value==="0")return base;
-  const g=textGeo(),w=ch=>/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF]/.test(ch)?1:(ch===" "?0.3:0.55);
-  const maxW=Math.max(...lines.map(l=>[...l].reduce((a,c)=>a+w(c),0)),1);
-  const byW=(g.w*960-30)/(maxW*1.05),byH=(g.h*540-30)/(lines.length*1.35);
-  return Math.max(18,Math.floor(Math.min(base,byW,byH)));
-}
 function hideLayerMenu(){ $("layerMenu").hidden=true; }
+const resizeHandles=["nw","n","ne","w","e","sw","s","se"].map(handle=>`<span class="resize-handle" data-handle="${handle}"></span>`).join("");
+function selectPreviewLayer(kind){
+  const prev=$("prev"),element=prev.querySelector(`[data-kind="${kind}"]`);
+  if(!element)return;
+  selectedLayer=kind;modifierLayerSelection=false;
+  prev.classList.toggle("select-background",kind==="background");
+  prev.classList.toggle("select-bar",kind==="bar");
+  prev.querySelectorAll("[data-kind]").forEach(layer=>layer.classList.toggle("direct-select",layer===element));
+  $("layerSelection").querySelectorAll("button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.selectLayer===kind)));
+}
+$("layerSelection").addEventListener("click",event=>{
+  const button=event.target.closest("[data-select-layer]");
+  if(button&&!button.disabled)selectPreviewLayer(button.dataset.selectLayer);
+});
 $("prev").addEventListener("contextmenu",event=>{
   const item=event.target.closest(".bar,.pt");
   if(!item)return;
@@ -982,30 +1101,37 @@ function paint(el,s,w,out){
   const k=w/960,bg=barGeo(),tg=textGeo(),pct=v=>(v*100)+"%";
   const reusable=el===$("prev")||el===$("stageview");
   if(out){el.style.backgroundColor="#1a1a1a";el.style.backgroundImage=`url("${outSrc()}")`}
-  else{el.style.backgroundColor=$("bg").value;el.style.backgroundImage=imgData?`url(${imgData})`:"none"}
+  else{el.style.backgroundColor=$("bg").value;el.style.backgroundImage="none"}
   if(reusable)el.querySelector(".tag")?.remove();else el.innerHTML="";
+  let background=reusable?el.querySelector(".background-image-layer"):null;
+  if(!out&&imgData){
+    if(!background){background=document.createElement("div");background.className="background-image-layer";background.dataset.kind="background";background.innerHTML=resizeHandles+'<span class="rotate-handle" aria-label="배경 사진 회전"></span>';el.appendChild(background)}
+    const geo=imageGeo();
+    background.style.left=pct(geo.l);background.style.top=pct(geo.t);background.style.width=pct(geo.w);background.style.height=pct(geo.h);
+    background.style.transform=`rotate(${+$("ir").value||0}deg)`;background.style.backgroundImage=`url("${imgData}")`;
+  }else if(background){background.remove();background=null}
   let b=reusable?el.querySelector(".bar"):null;
-  if($("usebar").checked||$("useGradient").checked){
-    if(!b){b=document.createElement("div");b.className="bar";b.dataset.kind="bar";b.innerHTML='<span class="resize-handle"></span><span class="rotate-handle" aria-label="자막바 회전"></span>';el.appendChild(b)}
+  if(barVisible()){
+    if(!b){b=document.createElement("div");b.className="bar";b.dataset.kind="bar";b.innerHTML=resizeHandles+'<span class="rotate-handle" aria-label="자막바 회전"></span>';el.appendChild(b)}
     b.style.left=pct(bg.l);b.style.top=pct(bg.t);b.style.width=pct(bg.w);b.style.height=pct(bg.h);
     b.style.background=barBackground();b.style.backgroundSize=barimgData?"cover":"auto";
     b.style.opacity=$("op").value/100;b.style.transform=`rotate(${+$("br").value||0}deg)`;
+    if(el===$("prev")||el===$("stageview"))playEntrance(b,$("barAnimation").value);
   }else if(b)b.remove();
   let t=reusable?el.querySelector(".pt"):null;
-  if(!t){t=document.createElement("div");t.className="pt";t.dataset.kind="text";t.innerHTML='<span class="resize-handle"></span><span class="rotate-handle" aria-label="글자 회전"></span><span class="text-content"></span>';el.appendChild(t)}
+  if(!t){t=document.createElement("div");t.className="pt";t.dataset.kind="text";t.innerHTML=resizeHandles+'<span class="rotate-handle" aria-label="글자 회전"></span><span class="text-content"></span>';el.appendChild(t)}
   const content=t.querySelector(".text-content");
   content.textContent=s?s.lines.join("\n"):"가사를 입력하면 여기에 나타납니다";
+  if(el===$("prev")||el===$("stageview"))playEntrance(t,$("textAnimation").value);
   content.style.width="100%";content.style.textAlign=tg.align;
-  t.style.left=`calc(${tg.l*100}% + ${((+$("txx").value||0)/100)*100}% )`;
-  t.style.top=`calc(${tg.t*100}% + ${((+$("txy").value||0)/100)*100}% )`;
+  content.style.justifyContent=tg.align==="left"?"flex-start":tg.align==="right"?"flex-end":"center";
+  t.style.left=pct(tg.l);t.style.top=pct(tg.t);
   t.style.width=pct(tg.w);t.style.height=pct(tg.h);
   t.style.justifyContent=tg.align==="left"?"flex-start":tg.align==="right"?"flex-end":"center";
   t.style.padding=`0 ${14*k}px`;
   t.style.fontFamily=fcss();
-  const textScale=(+$("txh").value||100)/100;
-  const textWidth=(+$("txw").value||100)/100;
-  t.style.fontSize=(s?autoSize(s.lines,+$("size").value||54):(+$("size").value||54))*k+"px";
-  t.style.transform=`rotate(${+$("txr").value||0}deg) scale(${textWidth},${textScale})`;
+  t.style.fontSize=(+$("size").value||54)*k+"px";
+  t.style.transform=`rotate(${+$("txr").value||0}deg)`;
   t.style.transformOrigin="center";
   t.style.fontWeight=$("bold").checked?"700":"400";
   t.style.fontStyle=$("italic").checked?"italic":"normal";
@@ -1032,7 +1158,12 @@ function paint(el,s,w,out){
     guides.classList.toggle("on",activeSmartGuides.x||activeSmartGuides.y);
     guides.classList.toggle("show-v",activeSmartGuides.x);
     guides.classList.toggle("show-h",activeSmartGuides.y);
-    const selectable=[el.querySelector(".bar"),t].filter(Boolean);
+    const selectable=[background,el.querySelector(".bar"),t].filter(Boolean);
+    if(el===$("prev")){
+      $("layerSelection").querySelector('[data-select-layer="background"]').disabled=!background;
+      $("layerSelection").querySelector('[data-select-layer="bar"]').disabled=!b;
+      if(!selectable.some(item=>item.dataset.kind===selectedLayer))selectPreviewLayer("text");
+    }
     selectable.forEach(item=>{
       item.onclick=e=>e.stopPropagation();
       item.onpointerdown=e=>{
@@ -1042,23 +1173,23 @@ function paint(el,s,w,out){
         const handle=e.target.classList.contains("rotate-handle")||e.target.classList.contains("resize-handle");
         let activeItem=item;
         if((e.ctrlKey||e.shiftKey)&&!handle){
-          const other=selectable.find(candidate=>candidate!==item),bounds=other?.getBoundingClientRect();
+          const other=selectable.find(candidate=>candidate!==item&&candidate.dataset.kind!=="background"),bounds=other?.getBoundingClientRect();
           if(bounds&&e.clientX>=bounds.left&&e.clientX<=bounds.right&&e.clientY>=bounds.top&&e.clientY<=bounds.bottom)activeItem=other;
         }
         selectedLayer=activeItem.dataset.kind;
         modifierLayerSelection=activeItem!==item;
-        selectable.forEach(x=>x.classList.remove("direct-select"));
-        activeItem.classList.add("direct-select");
+        if(el===$("prev")){selectPreviewLayer(selectedLayer);modifierLayerSelection=activeItem!==item}
+        else{selectable.forEach(x=>x.classList.remove("direct-select"));activeItem.classList.add("direct-select")}
         const rect=el.getBoundingClientRect();
         let moved=false;
         if(activeItem===item&&e.target.classList.contains("rotate-handle")){
           const itemRect=activeItem.getBoundingClientRect(),centerX=itemRect.left+itemRect.width/2,centerY=itemRect.top+itemRect.height/2;
           const startAngle=Math.atan2(e.clientY-centerY,e.clientX-centerX)*180/Math.PI;
-          const id=activeItem.dataset.kind==="bar"?"br":"txr",startRotation=Number($(id).value)||0;
+          const id=activeItem.dataset.kind==="bar"?"br":activeItem.dataset.kind==="background"?"ir":"txr",startRotation=Number($(id).value)||0;
           const rotate=ev=>{
             const angle=Math.atan2(ev.clientY-centerY,ev.clientX-centerX)*180/Math.PI;
             const delta=((angle-startAngle+540)%360)-180;
-            $(id).value=String(Math.round(Math.max(-45,Math.min(45,startRotation+delta))));
+            $(id).value=String(Math.round(Math.max(-180,Math.min(180,startRotation+delta))));
             moved=moved||Math.abs(delta)>1;
             hideSmartGuides();schedulePreview();
           };
@@ -1071,17 +1202,36 @@ function paint(el,s,w,out){
           return;
         }
         if(activeItem===item&&e.target.classList.contains("resize-handle")){
-          const startX=e.clientX,startY=e.clientY;
-          const startBW=+$("bw").value||100,startBH=+$("bh").value||29,startTW=+$("txw").value||100,startTH=+$("txh").value||100;
+          const startX=e.clientX,startY=e.clientY,kind=activeItem.dataset.kind;
+          const direction=e.target.dataset.handle;
+          const sx=direction.includes("e")?1:direction.includes("w")?-1:0;
+          const sy=direction.includes("s")?1:direction.includes("n")?-1:0;
+          const geo=kind==="bar"?barGeo():kind==="background"?imageGeo():textGeo(),mode=$("mode").value;
+          const radians=(Number($(kind==="bar"?"br":kind==="background"?"ir":"txr").value)||0)*Math.PI/180;
+          const cos=Math.cos(radians),sin=Math.sin(radians);
+          const width=geo.w*rect.width,height=geo.h*rect.height;
+          const centerX=(geo.l+geo.w/2)*rect.width,centerY=(geo.t+geo.h/2)*rect.height;
+          const baseWidth=kind!=="background"&&(mode==="left"||mode==="leftText")?0.7:1;
           const resize=ev=>{
-            const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
-            moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
-            if(activeItem.dataset.kind==="bar"){
-              $("bw").value=Math.max(20,Math.min(100,Math.round(startBW+dx)));
-              $("bh").value=Math.max(15,Math.min(60,Math.round(startBH+dy)));
+            const dx=ev.clientX-startX,dy=ev.clientY-startY;
+            moved=moved||Math.hypot(dx,dy)>3;
+            const minW=baseWidth*rect.width*.05,maxW=baseWidth*rect.width*4;
+            const minH=(kind==="bar"?0.01:kind==="background"?0.05:0.012)*rect.height,maxH=(kind==="bar"?2:kind==="background"?4:0.96)*rect.height;
+            const nextW=Math.max(minW,Math.min(maxW,width+sx*(cos*dx+sin*dy)));
+            const nextH=Math.max(minH,Math.min(maxH,height+sy*(-sin*dx+cos*dy)));
+            const shiftX=sx*(nextW-width)/2,shiftY=sy*(nextH-height)/2;
+            const left=(centerX+cos*shiftX-sin*shiftY-nextW/2)/rect.width;
+            const top=(centerY+sin*shiftX+cos*shiftY-nextH/2)/rect.height;
+            const set=(id,value)=>{$(id).value=String(Math.round(value*100)/100)};
+            if(kind==="bar"){
+              set("bw",nextW/rect.width/baseWidth*100);set("bh",nextH/rect.height*100);
+              set("bx",left*100);set("by",(top-(1-nextH/rect.height))*100);
+            }else if(kind==="background"){
+              set("iw",nextW/rect.width*100);set("ih",nextH/rect.height*100);
+              set("ix",left*100);set("iy",top*100);
             }else{
-              $("txw").value=Math.max(50,Math.min(200,Math.round(startTW+dx)));
-              $("txh").value=Math.max(50,Math.min(150,Math.round(startTH+dy)));
+              set("txw",nextW/rect.width/baseWidth*100);set("txh",nextH/rect.height/.24*100);
+              set("txx",left*100);set("txy",(top-(mode==="center"?0.38:0.73))*100);
             }
             hideSmartGuides();
             schedulePreview();
@@ -1092,14 +1242,15 @@ function paint(el,s,w,out){
           return;
         }
         const startX=e.clientX,startY=e.clientY;
-        const startBX=+$("bx").value||0,startBY=+$("by").value||0,startTX=+$("txx").value||0,startTY=+$("txy").value||0;
+        const xId=activeItem.dataset.kind==="bar"?"bx":activeItem.dataset.kind==="background"?"ix":"txx";
+        const yId=activeItem.dataset.kind==="bar"?"by":activeItem.dataset.kind==="background"?"iy":"txy";
+        const startPositionX=+$(xId).value||0,startPositionY=+$(yId).value||0;
         const move=ev=>{
           const dx=(ev.clientX-startX)/rect.width*100,dy=(ev.clientY-startY)/rect.height*100;
           moved=moved||Math.hypot(ev.clientX-startX,ev.clientY-startY)>3;
           const kind=activeItem.dataset.kind;
-          const xId=kind==="bar"?"bx":"txx",yId=kind==="bar"?"by":"txy";
-          $(xId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBX:startTX)+dx)));
-          $(yId).value=Math.max(-50,Math.min(50,Math.round((kind==="bar"?startBY:startTY)+dy)));
+          $(xId).value=Math.max(-200,Math.min(200,Math.round(startPositionX+dx)));
+          $(yId).value=Math.max(-200,Math.min(200,Math.round(startPositionY+dy)));
           const snapped={x:false,y:false};
           ["x","y"].forEach(axis=>{
             const result=snapLayerAxis(kind,axis);
@@ -1136,8 +1287,10 @@ function updatePreviewSizing(){
   const {width,height,ratio}=resolutionSize(),previewElement=$("prev"),wrap=previewElement.parentElement;
   document.documentElement.style.setProperty("--preview-ratio",String(ratio));
   const mobile=window.innerWidth<=1040,navHeight=$("count").parentElement.offsetHeight||48;
+  const memoHeight=$("slideMemo").parentElement.offsetHeight||110;
+  const layerSelectionHeight=$("layerSelection").offsetHeight||40;
   const availableWidth=Math.max(1,wrap.clientWidth-(mobile?20:wrap.clientWidth*.14));
-  const availableHeight=mobile?Math.max(1,window.innerHeight*.28-navHeight-10):Math.max(1,wrap.clientHeight-navHeight-20);
+  const availableHeight=mobile?Math.max(1,window.innerHeight*.28-navHeight-10):Math.max(1,wrap.clientHeight-navHeight-memoHeight-layerSelectionHeight-20);
   const previewWidth=Math.min(availableWidth,availableHeight*ratio);
   previewElement.style.width=`${previewWidth}px`;
   previewElement.style.height=`${previewWidth/ratio}px`;
@@ -1174,13 +1327,16 @@ function preview(){
   if(editIdx!==null&&Q[editIdx]){eb.style.display="block";eb.textContent=`'${Q[editIdx].title}' 곡을 수정 중입니다. 고친 뒤 아래 버튼을 누르세요.`;$("addq").textContent="✔ 수정 완료 (목록에 반영)"}
   else{eb.style.display="none";$("addq").textContent="＋ 이 곡을 곡 목록에 추가"}
 }
-["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","barc","barGradientAngle","textGradientAngle","bx","by","bw","br","op","bh","usebar","useGradient","useTextGradient","mode","textAlign","bold","italic","ul","st","ls","auto","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
+["title","tsl","lyrics","per","font","size","txh","txw","txr","txx","txy","color","bg","ix","iy","iw","ih","ir","barc","barGradientAngle","textGradientAngle","bx","by","bw","br","op","bh","barAnimation","textAnimation","usebar","useGradient","useTextGradient","mode","textAlign","bold","italic","ul","st","ls","outl","oc","ow","shd","sc","sa","so","sb","sd","outbg","resolution","resolutionW","resolutionH","blankSlide"]
   .forEach(i=>{
     const update=()=>{
       if(i==="mode"){
         const defaults={txx:"0",txy:"0",txh:"100",txw:"100",txr:"0",bx:"0",by:"0",bw:"100",bh:"29",br:"0"};
         Object.keys(defaults).forEach(id=>$(id).value=defaults[id]);
-        $("textAlign").value=$("mode").value==="left"?"left":"center";
+        $("textAlign").value=["left","leftText"].includes($("mode").value)?"left":"center";
+        if(["bottom","left"].includes($("mode").value)&&!$("usebar").checked&&!$("useGradient").checked)$("usebar").checked=true;
+        syncGradientEditor();syncBarModes();syncBarColorField();
+        syncModeTemplates();
       }
       if(i==="usebar"&&$("usebar").checked)$("useGradient").checked=false;
       if(i==="useGradient"&&$("useGradient").checked)$("usebar").checked=false;
@@ -1431,13 +1587,33 @@ $("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
 $("nx").onclick=()=>{cur=cur+1;preview()};
 $("scopeSingle").onclick=()=>setSlideEditScope("single");
 $("scopeAll").onclick=()=>setSlideEditScope("all");
-$("resetSlide").onclick=()=>{
-  ["txx","txy","txh","txw","txr","bx","by","bw","bh","br","ls","per","sa","so","sb","sd"].forEach(id=>{
-    const defaults={txx:"0",txy:"0",txh:"100",txw:"100",txr:"0",bx:"0",by:"0",bw:"100",bh:"29",br:"0",ls:"0",per:"2",sa:"45",so:"70",sb:"6",sd:"3"};
-    $(id).value=defaults[id];
-  });
+let initialEditorState;
+$("resetSlide").onclick=()=>$("resetChoice").showModal();
+$("resetCancel").onclick=()=>$("resetChoice").close();
+$("resetChoice").addEventListener("click",event=>{
+  const choice=event.target.dataset.reset;
+  if(!choice)return;
+  $("resetChoice").close();
+  if(choice==="style"||choice==="all"){
+    const current=snapshotState();
+    const restored={...initialEditorState,title:current.title,lyrics:current.lyrics,queue:current.queue,editIdx:current.editIdx};
+    imgData="";barimgData="";$("sourceImg").value="";
+    $("resolution").value="wide169";applyResolutionPreset();
+    $("blankSlide").checked=false;
+    try{
+      localStorage.removeItem("canticle-slide-overrides-v1");
+      localStorage.setItem("canticle-slide-edit-scope-v1","all");
+    }catch(error){console.error("슬라이드 설정 초기화에 실패했습니다.",error);alert("일부 슬라이드 설정을 저장하지 못했습니다: "+error.message)}
+    restoreState(restored);
+    document.querySelectorAll(".tbtn").forEach(button=>button.classList.toggle("on",$(button.dataset.for).checked));
+    applySplitterWidths([250,150,320]);
+    setView("edit");
+  }
+  if(choice==="songs"||choice==="all"){
+    $("title").value="";$("lyrics").value="";Q=[];editIdx=null;cur=0;
+  }
   persistSlideSettings();preview();recordUndo();
-};
+});
 addEventListener("resize",preview);
 function syncBarColorField(){
   $("barColorField").hidden=!!barimgData||$("useGradient").checked;
@@ -1509,6 +1685,27 @@ $("gsearch").onclick=()=>{
   const t=$("title").value.trim();if(!t){alert("곡 제목을 먼저 입력하세요.");return}
   window.open("https://www.google.com/search?q="+encodeURIComponent(t+" 가사"),"_blank");
 };
+$("importPpt").onclick=async()=>{
+  if(!window.appAPI?.importPptScore){alert("PPT 불러오기는 데스크톱 앱에서 사용할 수 있습니다.");return}
+  try{
+    const result=await window.appAPI.importPptScore();
+    if(result.canceled)return;
+    if(!result.lyrics){
+      const message=result.imageSlides?"텍스트 상자와 그림에서 가사를 찾지 못했습니다. 그림 OCR이 실패했으면 인터넷 연결을 확인한 뒤 다시 시도해 주세요.":"PPT에서 텍스트를 찾지 못했습니다.";
+      alert([message,...(result.warnings||[])].join("\n\n"));return;
+    }
+    $("title").value=result.title||"";
+    $("lyrics").value=result.lyrics;
+    cur=0;preview();recordUndo();
+    if(result.imageSlides||result.warnings?.length){
+      const notice=result.imageSlides?`그림이 있는 슬라이드 ${result.imageSlides}장도 이 컴퓨터에서 OCR로 확인했습니다. 첫 사용 시 한국어·영어 OCR 모델을 내려받을 수 있으며, PPT 이미지 내용은 외부로 전송하지 않습니다.`:"";
+      alert([notice,...(result.warnings||[])].filter(Boolean).join("\n\n"));
+    }
+  }catch(error){
+    console.error("PPT 가사를 불러오지 못했습니다.",error);
+    alert("PPT 가사를 불러오지 못했습니다: "+error.message);
+  }
+};
 /* ===== 곡 목록 (여러 곡) ===== */
 function renderQ(){
   const ul=$("queue");ul.innerHTML=Q.length?"":'<li class="empty">아직 추가한 곡이 없습니다</li>';
@@ -1568,7 +1765,11 @@ async function saveBlob(blob,name,format){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   return true;
 }
-function buildPptx(songs,docTitle){
+async function buildPptx(songs,docTitle){
+  const [backgroundImage,barImage]=await Promise.all([
+    imgData?loadExportImage(imgData):null,
+    barimgData?loadExportImage(barimgData):null
+  ]);
   const pptx=new PptxGenJS();
   const preset={
     wide169:{name:"CANTICLE_16_9",w:13.333,h:7.5},
@@ -1586,14 +1787,14 @@ function buildPptx(songs,docTitle){
   pptx.layout=resolution.name;
   pptx.author="익산장산교회 방송부";pptx.company="익산장산교회 방송부";
   pptx.title=docTitle;pptx.subject="익산장산교회 찬양 가사";
-  const W=resolution.w,H=resolution.h,activeStyle=captureSlideStyle(),sharedStyle=globalSlideSettings||activeStyle;
+  const W=resolution.w,H=resolution.h,activeStyle=captureSlideStyle(),sharedStyle=globalSlideSettings||activeStyle,animationPlans=[];
   if($("blankSlide").checked){
-    const s=pptx.addSlide();s.background={color:hex($("bg").value)};
+    const s=pptx.addSlide();s.background={color:hex($("bg").value)};animationPlans.push(null);
   }
   try{
     songs.forEach((song,songIndex)=>{
       if($("blankSlide").checked&&songIndex>0){
-        const s=pptx.addSlide();s.background={color:hex($("bg").value)};
+        const s=pptx.addSlide();s.background={color:hex($("bg").value)};animationPlans.push(null);
       }
       slidesFor(song.title,song.lyrics,$("tsl").checked).forEach(sl=>{
         applySlideStyle(slideEditScope==="single"?(slideOverrides[sl.key]||sharedStyle):sharedStyle);
@@ -1601,30 +1802,39 @@ function buildPptx(songs,docTitle){
         if($("outl").checked)o.outline={size:+$("ow").value||2,color:hex($("oc").value)};
         if($("shd").checked)o.shadow={type:"outer",color:hex($("sc").value),blur:+$("sb").value,offset:+$("sd").value,angle:+$("sa").value,opacity:(+$("so").value)/100};
         const s=pptx.addSlide();
-        if(imgData)s.addImage({data:imgData,x:0,y:0,w:W,h:H});
-        else s.background={color:hex($("bg").value)};
+        s.background={color:hex($("bg").value)};
+        if(imgData){
+          const image=imageGeo(),x=image.l*W,y=image.t*H,w=image.w*W,h=image.h*H;
+          s.addImage({data:imgData,x,y,w:h*backgroundImage.width/backgroundImage.height,h,rotate:+$("ir").value||0,sizing:{type:"cover",w,h}});
+        }
         const addBar=()=>{
-          if(!$("usebar").checked&&!$("useGradient").checked)return;
+          if(!barVisible())return;
           const bx=bg.l*W,by=bg.t*H,bw=bg.w*W,bh=bg.h*H,rotate=+$("br").value||0;
-          if(barimgData)s.addImage({data:barimgData,x:bx,y:by,w:bw,h:bh,transparency:100-(+$("op").value),rotate});
+          if(barimgData)s.addImage({data:barimgData,x:bx,y:by,w:bh*barImage.width/barImage.height,h:bh,transparency:100-(+$("op").value),rotate,sizing:{type:"cover",w:bw,h:bh}});
           else if(barStyleData())s.addImage({data:barStyleData(),x:bx,y:by,w:bw,h:bh,transparency:100-(+$("op").value),rotate});
           else s.addShape(pptx.ShapeType.rect,{x:bx,y:by,w:bw,h:bh,rotate,
             line:{color:hex($("barc").value),transparency:100},
             fill:{color:hex($("barc").value),transparency:100-(+$("op").value)}});
         };
         const addText=()=>{
-          const textScale=(+$("txh").value||100)/100,textWidth=(+$("txw").value||100)/100;
-          const ox=(+$("txx").value||0)/100,oy=(+$("txy").value||0)/100;
           const textColor=$("useTextGradient").checked?readTextGradientStops()[0].color:$("color").value;
-          const opt={x:tg.l*W+ox*W,y:tg.t*H+oy*H,w:tg.w*W*textWidth,h:tg.h*H,fontFace:font,fontSize:autoSize(sl.lines,size)*textScale,
+          const opt={x:tg.l*W,y:tg.t*H,w:tg.w*W,h:tg.h*H,fontFace:font,fontSize:size*W*72/960,
             bold:$("bold").checked,italic:$("italic").checked,charSpacing:+$("ls").value||0,...($("ul").checked?{underline:{style:"sng"}}:{}),...($("st").checked?{strike:"sngStrike"}:{}),color:hex(textColor),
-            align:tg.align,valign:"middle",margin:14,rotate:+$("txr").value||0,...o};
+            align:tg.align,valign:"middle",margin:[0,14*W*72/960,0,14*W*72/960],rotate:+$("txr").value||0,...o};
           s.addText(sl.lines.join("\n"),opt);
         };
         layerOrder.forEach(layer=>layer==="bar"?addBar():addText());
+        animationPlans.push({
+          hasBackground:!!imgData,
+          hasBar:barVisible(),
+          layerOrder:[...layerOrder],
+          barAnimation:$("barAnimation").value,
+          textAnimation:$("textAnimation").value
+        });
       });
     });
   }finally{applySlideStyle(activeStyle)}
+  pptx._canticleAnimationPlans=animationPlans;
   return pptx;
 }
 const safe=n=>(n.replace(/[\\/:*?"<>|]/g,"").trim()||"찬양");
@@ -1677,15 +1887,23 @@ async function renderExportPage(page,width,height){
   const ctx=canvas.getContext("2d",{alpha:false});
   if(!ctx)throw new Error("내보내기용 캔버스를 만들지 못했습니다.");
   ctx.fillStyle=$("bg").value;ctx.fillRect(0,0,width,height);
-  if(!page.blank&&imgData)drawCover(ctx,await loadExportImage(imgData),0,0,width,height);
+  if(!page.blank&&imgData){
+    const image=imageGeo(),x=image.l*width,y=image.t*height,w=image.w*width,h=image.h*height;
+    ctx.save();ctx.translate(x+w/2,y+h/2);ctx.rotate((+$("ir").value||0)*Math.PI/180);
+    ctx.beginPath();ctx.rect(-w/2,-h/2,w,h);ctx.clip();
+    drawCover(ctx,await loadExportImage(imgData),-w/2,-h/2,w,h);ctx.restore();
+  }
   if(!page.blank){
     const bar=barGeo(),text=textGeo(),order=layerOrder.slice();
     const drawBar=async()=>{
-      if(!$("usebar").checked&&!$("useGradient").checked)return;
+      if(!barVisible())return;
       const x=bar.l*width,y=bar.t*height,w=bar.w*width,h=bar.h*height;
       ctx.save();ctx.globalAlpha=(+$("op").value||0)/100;
       ctx.translate(x+w/2,y+h/2);ctx.rotate((+$("br").value||0)*Math.PI/180);
-      if(barimgData)drawCover(ctx,await loadExportImage(barimgData),-w/2,-h/2,w,h);
+      if(barimgData){
+        ctx.beginPath();ctx.rect(-w/2,-h/2,w,h);ctx.clip();
+        drawCover(ctx,await loadExportImage(barimgData),-w/2,-h/2,w,h);
+      }
       else if(barStyleData()){
         const image=await loadExportImage(barStyleData());
         ctx.drawImage(image,-w/2,-h/2,w,h);
@@ -1697,13 +1915,13 @@ async function renderExportPage(page,width,height){
     const drawText=()=>{
       const lines=page.slide.lines||[];
       if(!lines.length)return;
-      const k=width/960,boxX=(text.l+(+$("txx").value||0)/100)*width,boxY=(text.t+(+$("txy").value||0)/100)*height;
-      const boxW=text.w*width,boxH=text.h*height,fontSize=autoSize(lines,+$("size").value||54)*k;
+      const k=width/960,boxX=text.l*width,boxY=text.t*height;
+      const boxW=text.w*width,boxH=text.h*height,fontSize=(+$("size").value||54)*k;
       const padding=14*k,contentWidth=Math.max(1,boxW-padding*2),lineHeight=fontSize*1.3;
       ctx.save();
       ctx.translate(boxX+boxW/2,boxY+boxH/2);
       ctx.rotate((+$("txr").value||0)*Math.PI/180);
-      ctx.scale((+$("txw").value||100)/100,(+$("txh").value||100)/100);
+      ctx.beginPath();ctx.rect(-boxW/2,-boxH/2,boxW,boxH);ctx.clip();
       ctx.font=`${$("italic").checked?"italic ":""}${$("bold").checked?"700":"400"} ${fontSize}px ${fcss()}`;
       ctx.textAlign=text.align;ctx.textBaseline="middle";
       try{ctx.letterSpacing=`${(+$("ls").value||0)*k}px`}catch(error){console.warn("Canvas letter spacing is unavailable.",error)}
@@ -1728,9 +1946,9 @@ async function renderExportPage(page,width,height){
         const y=firstY+index*lineHeight;
         if($("outl").checked){
           ctx.strokeStyle=$("oc").value;ctx.lineWidth=(+$("ow").value||2)*k*2.4;ctx.lineJoin="round";
-          ctx.strokeText(line,anchor,y,contentWidth);
+          ctx.strokeText(line,anchor,y);
         }
-        ctx.fillStyle=textFill;ctx.fillText(line,anchor,y,contentWidth);
+        ctx.fillStyle=textFill;ctx.fillText(line,anchor,y);
         const lineWidth=Math.min(contentWidth,ctx.measureText(line).width);
         const left=text.align==="left"?anchor:text.align==="right"?anchor-lineWidth:anchor-lineWidth/2;
         ctx.strokeStyle=$("color").value;ctx.lineWidth=Math.max(1,fontSize/24);
@@ -1837,11 +2055,17 @@ $("make").onclick=async()=>{
         for(let index=0;index<songs.length;index++){
           btn.textContent=`PPT ${index+1}/${songs.length}`;
           const song=songs[index];
-          saved=await saveBlob(await buildPptx([song],song.title).write({outputType:"blob"}),safe(song.title)+".pptx","pptx");
+          const presentation=await buildPptx([song],song.title);
+          const rawBlob=await presentation.write({outputType:"blob"});
+          const blob=await CanticlePptxAnimation.attachToBrowserZip(rawBlob,presentation._canticleAnimationPlans,window.JSZip);
+          saved=await saveBlob(blob,safe(song.title)+".pptx","pptx");
           if(!saved)throw new Error("__CANCELLED__");
         }
       }else{
-        saved=await saveBlob(await buildPptx(songs,name).write({outputType:"blob"}),name+".pptx","pptx");
+        const presentation=await buildPptx(songs,name);
+        const rawBlob=await presentation.write({outputType:"blob"});
+        const blob=await CanticlePptxAnimation.attachToBrowserZip(rawBlob,presentation._canticleAnimationPlans,window.JSZip);
+        saved=await saveBlob(blob,name+".pptx","pptx");
       }
     }else if(format==="propresenter"||format==="holysoft"){
       const text=exportText(songs,format),blob=new Blob(["\uFEFF",text],{type:"text/plain;charset=utf-8"});
@@ -1910,7 +2134,7 @@ function paintStage(){
   }
   const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
   if(cur>=L.length)cur=Math.max(0,L.length-1);
-  paint(v,L[cur],v.clientWidth||960,true);
+  paint(v,L[cur],v.clientWidth||960,view==="out");
 }
 function openLiveOutput(pages){
   liveExportPages=pages;stageSlideIndex=0;stageOn=true;$("stage").style.display="flex";paintStage();
@@ -2105,9 +2329,9 @@ addEventListener("keydown",e=>{
       if(liveExportPages){stageSlideIndex=Math.max(0,stageSlideIndex-1);paintStage()}
       else{cur=Math.max(0,cur-1);preview()}
     }return}
-  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$("guide").open)return;
+  if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||e.target.isContentEditable||$("guide").open)return;
   if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;
-  const ids=selectedLayer==="bar"?{x:"bx",y:"by"}:{x:"txx",y:"txy"};
+  const ids=selectedLayer==="bar"?{x:"bx",y:"by"}:selectedLayer==="background"?{x:"ix",y:"iy"}:{x:"txx",y:"txy"};
   const axis=e.key==="ArrowLeft"||e.key==="ArrowRight"?"x":"y",field=$(ids[axis]);
   const delta=e.key==="ArrowLeft"||e.key==="ArrowUp"?-1:1;
   layerKeyboardMove=true;
@@ -2119,6 +2343,63 @@ addEventListener("keydown",e=>{
   e.preventDefault();
 });
 const splitterStateKey="canticle-panel-widths-v2";
+const memoStorageKey="canticle-slide-memo-v1";
+try{
+  const memo=JSON.parse(localStorage.getItem(memoStorageKey)||"null");
+  if(memo&&typeof memo.text==="string")$("slideMemo").value=memo.text;
+  if(memo&&/^#[0-9a-f]{6}$/i.test(memo.color))$("memoColor").value=memo.color;
+}catch(error){console.error("메모를 읽지 못했습니다.",error);alert("저장된 메모를 읽지 못했습니다: "+error.message)}
+function saveMemo(){
+  $("slideMemo").style.color=$("memoColor").value;
+  try{localStorage.setItem(memoStorageKey,JSON.stringify({text:$("slideMemo").value,color:$("memoColor").value}))}
+  catch(error){console.error("메모를 저장하지 못했습니다.",error);alert("메모를 저장하지 못했습니다: "+error.message)}
+}
+$("slideMemo").style.color=$("memoColor").value;
+$("slideMemo").addEventListener("input",saveMemo);
+$("memoColor").addEventListener("input",saveMemo);
+$("size").addEventListener("wheel",event=>{
+  event.preventDefault();
+  const input=event.currentTarget;
+  if(event.deltaY<0)input.stepUp();else if(event.deltaY>0)input.stepDown();
+  input.dispatchEvent(new Event("input",{bubbles:true}));
+},{passive:false});
+$("fontSizeToggle").addEventListener("click",()=>{
+  const options=$("fontSizeOptions");
+  options.hidden=!options.hidden;
+  $("fontSizeToggle").setAttribute("aria-expanded",String(!options.hidden));
+});
+$("fontSizeToggle").addEventListener("keydown",event=>{
+  if(event.key!=="ArrowDown")return;
+  event.preventDefault();event.stopPropagation();
+  $("fontSizeOptions").hidden=false;
+  $("fontSizeToggle").setAttribute("aria-expanded","true");
+  $("fontSizeOptions").querySelector("button").focus();
+});
+document.addEventListener("pointerdown",event=>{
+  if(!event.target.closest(".font-size-picker")){
+    $("fontSizeOptions").hidden=true;
+    $("fontSizeToggle").setAttribute("aria-expanded","false");
+  }
+});
+$("fontSizeOptions").addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button)return;
+  $("size").value=button.textContent;
+  $("size").dispatchEvent(new Event("input",{bubbles:true}));
+  $("fontSizeOptions").hidden=true;
+  $("fontSizeToggle").setAttribute("aria-expanded","false");
+  $("size").focus();
+});
+$("fontSizeOptions").addEventListener("keydown",event=>{
+  if(event.key==="Escape"){
+    $("fontSizeOptions").hidden=true;$("fontSizeToggle").setAttribute("aria-expanded","false");$("fontSizeToggle").focus();
+  }else if(event.key==="ArrowDown"||event.key==="ArrowUp"){
+    event.preventDefault();event.stopPropagation();
+    const buttons=[...$("fontSizeOptions").querySelectorAll("button")];
+    const index=buttons.indexOf(document.activeElement);
+    buttons[Math.max(0,Math.min(buttons.length-1,index+(event.key==="ArrowDown"?1:-1)))].focus();
+  }
+});
 const minPanelWidths={left:220,strip:110,right:280,center:400};
 function readSplitterWidths(){
   try{
@@ -2175,8 +2456,12 @@ buildFonts();$("font").value="맑은 고딕";
 renderGradientStops([{color:"#000000",position:0},{color:"#D1A84E",position:100}]);
 renderGradientTemplateGallery("barGradientTemplates","bar");
 renderGradientTemplateGallery("textGradientTemplates","text");
+renderModeTemplates();
 renderSavedGradients();renderSavedStylePresets();syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();updateSlideScopeButtons();
 globalSlideSettings=captureSlideStyle();
+initialEditorState=snapshotState();
+initialEditorState.slideEditScope="all";
+initialEditorState.slideOverrides="{}";
 refresh();preview();lastUndoState=JSON.stringify(snapshotState());
 // 이전에 허용한 적이 있으면 내 컴퓨터 글꼴을 자동으로 읽어옴
 try{navigator.permissions.query({name:"local-fonts"}).then(s=>{if(s.state==="granted")loadLocal(false)}).catch(()=>{})}catch(e){}
