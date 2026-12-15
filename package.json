@@ -40,6 +40,8 @@
     },
     "mac": {
       "icon": "build/icon.icns",
+      "identity": null,
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "target": [
         {
           "target": "dmg",
@@ -56,6 +58,9 @@
           ]
         }
       ]
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
     },
     "nsis": {
       "artifactName": "Canticle-Setup-${version}.${ext}",
