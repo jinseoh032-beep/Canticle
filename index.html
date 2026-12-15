@@ -172,9 +172,9 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .mode-preview{position:relative;display:block;height:56px;border-radius:4px;background:linear-gradient(135deg,#405260,#19232b);overflow:hidden}
 .mode-preview .mode-bar{position:absolute;bottom:5px;left:0;width:100%;height:17px;background:#000a}
 .mode-preview .mode-words{position:absolute;bottom:8px;left:0;width:100%;color:white;text-align:center;text-shadow:0 1px 3px #000;font-size:10px;font-weight:bold}
-.mode-preview.center .mode-words{bottom:22px}
-.mode-preview.left .mode-bar{width:70%}
-.mode-preview.left .mode-words{left:5px;width:65%;text-align:left}
+.mode-preview--center .mode-words{bottom:22px}
+.mode-preview--left .mode-bar{width:70%}
+.mode-preview--left .mode-words{left:5px;width:65%;text-align:left}
 .edit-mode{margin-left:4px}
 .edit-mode button{padding:6px 10px;font-size:.78rem}
 .note{font-size:.78rem;color:var(--mu);margin-top:10px;line-height:1.5}
@@ -207,20 +207,6 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   .slide-edit-scope .seg{flex-direction:row}
   .srow{margin:0 4px 0 0;flex:0 0 auto}.thumb{width:96px}
   .tabs{top:0}
-}
-function playEntrance(element,effect){
-  if(!element)return;
-  element.getAnimations().forEach(animation=>animation.cancel());
-  if(!effect||effect==="none")return;
-  const parsedOpacity=Number(getComputedStyle(element).opacity);
-  const opacity=Number.isFinite(parsedOpacity)?parsedOpacity:1;
-  const keyframes={
-    fade:[{opacity:0},{opacity}],
-    fly:[{opacity:0,translate:"0 35%"},{opacity,translate:"0 0"}],
-    wipe:[{opacity,clipPath:"inset(0 100% 0 0)"},{opacity,clipPath:"inset(0 0 0 0)"}],
-    zoom:[{opacity:0,scale:"0.6"},{opacity,scale:"1"}]
-  }[effect];
-  if(keyframes)element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});
 }
 </style>
 </head>
@@ -979,7 +965,7 @@ function renderModeTemplates(){
     button.dataset.mode=option.value;
     button.setAttribute("aria-label",`${option.textContent} 선택`);
     const art=document.createElement("span");
-    art.className="mode-preview"+(option.value==="center"?" center":"")+(option.value.startsWith("left")?" left":"");
+    art.className="mode-preview"+(option.value==="center"?" mode-preview--center":"")+(option.value.startsWith("left")?" mode-preview--left":"");
     if(option.value==="bottom"||option.value==="left"){
       const bar=document.createElement("span");bar.className="mode-bar";art.appendChild(bar);
     }
@@ -1098,6 +1084,20 @@ document.addEventListener("pointerdown",event=>{
 document.addEventListener("keydown",event=>{if(event.key==="Escape")hideLayerMenu()});
 
 /* ===== 미리보기 ===== */
+function playEntrance(element,effect){
+  if(!element)return;
+  element.getAnimations().forEach(animation=>animation.cancel());
+  if(!effect||effect==="none")return;
+  const parsedOpacity=Number(getComputedStyle(element).opacity);
+  const opacity=Number.isFinite(parsedOpacity)?parsedOpacity:1;
+  const keyframes={
+    fade:[{opacity:0},{opacity}],
+    fly:[{opacity:0,translate:"0 35%"},{opacity,translate:"0 0"}],
+    wipe:[{opacity,clipPath:"inset(0 100% 0 0)"},{opacity,clipPath:"inset(0 0 0 0)"}],
+    zoom:[{opacity:0,scale:"0.6"},{opacity,scale:"1"}]
+  }[effect];
+  if(keyframes)element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});
+}
 function paint(el,s,w,out){
   const k=w/960,bg=barGeo(),tg=textGeo(),pct=v=>(v*100)+"%";
   const reusable=el===$("prev")||el===$("stageview");
