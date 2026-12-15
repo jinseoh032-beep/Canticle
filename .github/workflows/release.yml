@@ -9,17 +9,40 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    name: Build ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: windows
-          - os: macos-latest
-            platform: macos
-    runs-on: ${{ matrix.os }}
+  windows:
+    name: Build and publish Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build Windows installer
+        run: npm run dist -- --publish never
+      - name: Verify Windows update metadata
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/latest.yml")) { throw "Windows latest.yml was not generated." }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Canticle ${{ github.ref_name }}
+          files: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+          fail_on_unmatched_files: true
+          generate_release_notes: true
+
+  macos:
+    name: Build and publish macOS
+    needs: windows
+    continue-on-error: true
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +53,6 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Create macOS icon
-        if: matrix.platform == 'macos'
         shell: bash
         run: |
           mkdir -p build/Canticle.iconset
@@ -45,16 +67,7 @@ jobs:
           sips -z 512 512 icon.png --out build/Canticle.iconset/icon_512x512.png
           cp icon.png build/Canticle.iconset/icon_512x512@2x.png
           iconutil -c icns build/Canticle.iconset -o build/icon.icns
-      - name: Build Windows installer
-        if: matrix.platform == 'windows'
-        run: npm run dist -- --publish never
-      - name: Verify Windows update metadata
-        if: matrix.platform == 'windows'
-        shell: pwsh
-        run: |
-          if (!(Test-Path "dist/latest.yml")) { throw "Windows latest.yml was not generated." }
       - name: Build macOS DMG and update archive
-        if: matrix.platform == 'macos'
         run: npm run dist:mac -- --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
@@ -63,36 +76,16 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       - name: Verify macOS update metadata
-        if: matrix.platform == 'macos'
         shell: bash
-        run: test -f dist/latest-mac.yml
-      - uses: actions/upload-artifact@v4
-        with:
-          name: build-${{ matrix.platform }}
-          path: |
-            dist/*.exe
-            dist/*.dmg
-            dist/*.zip
-            dist/*.blockmap
-            dist/latest.yml
-            dist/latest-mac.yml
-          if-no-files-found: error
-          retention-days: 2
-
-  publish:
-    name: Publish GitHub Release
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: build-*
-          path: dist
-          merge-multiple: true
+        run: |
+          test -f dist/latest-mac.yml
+          test -n "$(find dist -maxdepth 1 -name '*.dmg' -print -quit)"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Canticle ${{ github.ref_name }}
-          files: dist/*
+          files: |
+            dist/*.dmg
+            dist/*.zip
+            dist/latest-mac.yml
           fail_on_unmatched_files: true
-          generate_release_notes: true
