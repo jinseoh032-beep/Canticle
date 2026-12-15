@@ -212,11 +212,12 @@ function playEntrance(element,effect){
   if(!element)return;
   element.getAnimations().forEach(animation=>animation.cancel());
   if(!effect||effect==="none")return;
-  const opacity=Number(getComputedStyle(element).opacity)||1;
+  const parsedOpacity=Number(getComputedStyle(element).opacity);
+  const opacity=Number.isFinite(parsedOpacity)?parsedOpacity:1;
   const keyframes={
     fade:[{opacity:0},{opacity}],
     fly:[{opacity:0,translate:"0 35%"},{opacity,translate:"0 0"}],
-    wipe:[{opacity:1,clipPath:"inset(0 100% 0 0)"},{opacity:1,clipPath:"inset(0 0 0 0)"}],
+    wipe:[{opacity,clipPath:"inset(0 100% 0 0)"},{opacity,clipPath:"inset(0 0 0 0)"}],
     zoom:[{opacity:0,scale:"0.6"},{opacity,scale:"1"}]
   }[effect];
   if(keyframes)element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});

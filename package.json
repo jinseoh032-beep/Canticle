@@ -1,6 +1,6 @@
 {
   "name": "canticle",
-  "version": "2.2.11",
+  "version": "2.2.12",
   "description": "Canticle 찬양 가사 PPT 제작 프로그램",
   "main": "main.js",
   "author": "익산장산교회 방송부",
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node --test tests",
+    "test": "node --test tests/*.test.js",
     "dist": "electron-builder --win nsis",
     "dist-portable": "electron-builder --win portable",
     "dist:mac": "electron-builder --mac dmg zip",
