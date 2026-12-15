@@ -1618,7 +1618,7 @@ function buildPptx(songs,docTitle){
           const textColor=$("useTextGradient").checked?readTextGradientStops()[0].color:$("color").value;
           const opt={x:tg.l*W+ox*W,y:tg.t*H+oy*H,w:tg.w*W*textWidth,h:tg.h*H,fontFace:font,fontSize:autoSize(sl.lines,size)*textScale,
             bold:$("bold").checked,italic:$("italic").checked,charSpacing:+$("ls").value||0,...($("ul").checked?{underline:{style:"sng"}}:{}),...($("st").checked?{strike:"sngStrike"}:{}),color:hex(textColor),
-            align:tg.align,valign:"middle",margin:14,...o};
+            align:tg.align,valign:"middle",margin:14,rotate:+$("txr").value||0,...o};
           s.addText(sl.lines.join("\n"),opt);
         };
         layerOrder.forEach(layer=>layer==="bar"?addBar():addText());

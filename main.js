@@ -15,6 +15,7 @@ let scheduledTimer=null;
 let updateCheckPromise=null;
 let updateDownloading=false;
 let updateInstalling=false;
+let updateReadyToInstall=false;
 let updateListenersRegistered=false;
 let scheduledUpdatePending=false;
 let installWhenQuit=false;
@@ -75,6 +76,7 @@ function checkForUpdates(){
       if(compareVersions(release.version,app.getVersion())<=0){
         updateDownloading=false;
         updateInstalling=false;
+        updateReadyToInstall=false;
         pendingUpdate=null;
         if(scheduledUpdatePending){
           scheduledUpdatePending=false;
@@ -97,6 +99,9 @@ function checkForUpdates(){
 }
 
 function installDownloadedUpdate(){
+  updateReadyToInstall=false;
+  installWhenQuit=false;
+  autoUpdater.autoInstallOnAppQuit=false;
   app.removeAllListeners("window-all-closed");
   BrowserWindow.getAllWindows().forEach(window=>{
     if(!window.isDestroyed())window.destroy();
@@ -105,6 +110,12 @@ function installDownloadedUpdate(){
   if(process.platform==="darwin")autoUpdater.quitAndInstall();
   else autoUpdater.quitAndInstall(true,true);
 }
+
+app.on("before-quit",(event)=>{
+  if(process.platform!=="win32"||!installWhenQuit||!updateReadyToInstall)return;
+  event.preventDefault();
+  installDownloadedUpdate();
+});
 
 async function startUpdateDownload(){
   if(!app.isPackaged)throw new Error("개발 버전에서는 자동 업데이트를 사용할 수 없습니다.");
@@ -116,6 +127,7 @@ async function startUpdateDownload(){
     return true;
   }catch(error){
     updateDownloading=false;
+    updateReadyToInstall=false;
     if(installWhenQuit){
       installWhenQuit=false;
       autoUpdater.autoInstallOnAppQuit=false;
@@ -232,6 +244,7 @@ function createWindow() {
     autoUpdater.on("update-not-available",(info)=>{
       updateDownloading=false;
       updateInstalling=false;
+      updateReadyToInstall=false;
       pendingUpdate=null;
       if(latestReleaseInfo&&compareVersions(latestReleaseInfo.version,app.getVersion())>0){
         sendUpdate("update-status",{type:"error",message:`GitHub에는 v${latestReleaseInfo.version} 릴리스가 있지만 업데이트 메타데이터가 이를 찾지 못했습니다.`});
@@ -258,6 +271,7 @@ function createWindow() {
     autoUpdater.on("error",(error)=>{
       updateDownloading=false;
       updateInstalling=false;
+      updateReadyToInstall=false;
       scheduledUpdatePending=false;
       installWhenQuit=false;
       autoUpdater.autoInstallOnAppQuit=false;
@@ -267,9 +281,10 @@ function createWindow() {
     autoUpdater.on("update-downloaded",(info)=>{
       updateDownloading=false;
       updateInstalling=true;
+      updateReadyToInstall=true;
       sendUpdate("update-progress",{type:"ready",version:info.version,percent:100,installOnQuit:installWhenQuit});
       if(installWhenQuit){
-        autoUpdater.autoInstallOnAppQuit=true;
+        if(process.platform==="win32")autoUpdater.autoInstallOnAppQuit=false;
         return;
       }
       setTimeout(installDownloadedUpdate,700);
