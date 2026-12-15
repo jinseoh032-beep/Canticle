@@ -1,0 +1,62 @@
+name: macOS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build (for example v2.2.7)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Create macOS icon
+        shell: bash
+        run: |
+          mkdir -p build/Canticle.iconset
+          sips -z 16 16 icon.png --out build/Canticle.iconset/icon_16x16.png
+          sips -z 32 32 icon.png --out build/Canticle.iconset/icon_16x16@2x.png
+          sips -z 32 32 icon.png --out build/Canticle.iconset/icon_32x32.png
+          sips -z 64 64 icon.png --out build/Canticle.iconset/icon_32x32@2x.png
+          sips -z 128 128 icon.png --out build/Canticle.iconset/icon_128x128.png
+          sips -z 256 256 icon.png --out build/Canticle.iconset/icon_128x128@2x.png
+          sips -z 256 256 icon.png --out build/Canticle.iconset/icon_256x256.png
+          sips -z 512 512 icon.png --out build/Canticle.iconset/icon_256x256@2x.png
+          sips -z 512 512 icon.png --out build/Canticle.iconset/icon_512x512.png
+          cp icon.png build/Canticle.iconset/icon_512x512@2x.png
+          iconutil -c icns build/Canticle.iconset -o build/icon.icns
+      - name: Build macOS DMG and update archive
+        run: npm run dist:mac -- --publish never
+        env:
+          CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - name: Verify macOS outputs
+        shell: bash
+        run: |
+          test -f dist/latest-mac.yml
+          test -n "$(find dist -maxdepth 1 -name '*.dmg' -print -quit)"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Canticle ${{ inputs.tag }}
+          files: |
+            dist/*.dmg
+            dist/*.zip
+            dist/latest-mac.yml
+          fail_on_unmatched_files: true
