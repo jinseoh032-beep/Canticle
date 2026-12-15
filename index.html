@@ -21,7 +21,7 @@ body{font-family:'Malgun Gothic','Noto Sans KR',sans-serif;background:#121212;co
 .tact #exportFormat{width:auto;max-width:230px;padding:7px 9px;font-size:.78rem}
 .tact button.mail-btn{background:var(--p2);color:#fff;border:1px solid var(--ln);border-radius:99px;padding:6px 12px}
 .tact button.donate-btn{background:#263a30;color:#d9f5df;border:1px solid #416b52;border-radius:99px;padding:6px 12px}
-.direct-select{outline:2px solid #42e5c4;outline-offset:-2px;box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 12px rgba(66,229,196,.85);z-index:6!important}
+.direct-select{outline:2px solid #42e5c4;outline-offset:-2px;box-shadow:0 0 0 2px rgba(0,0,0,.85),0 0 12px rgba(66,229,196,.85)}
 #layerMenu{position:fixed;z-index:250;min-width:170px;padding:5px;background:#202020;border:1px solid #626262;border-radius:8px;box-shadow:0 8px 24px #000b}
 #layerMenu[hidden]{display:none}
 #layerMenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px}
@@ -77,8 +77,9 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .pvwrap{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
 .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;z-index:5}
 .bar,.pt{position:absolute;transition:left 80ms ease-out,top 80ms ease-out,width 80ms ease-out,height 80ms ease-out,transform 80ms ease-out,font-size 80ms ease-out}
-.pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:hidden;word-break:keep-all;pointer-events:none}
-.pt .text-content,.pt .resize-handle,.pt .rotate-handle{pointer-events:auto}
+.pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:visible;word-break:keep-all;pointer-events:none}
+.pt .text-content{display:block;min-width:0;max-width:100%;height:100%;overflow:hidden;pointer-events:auto}
+.pt .resize-handle,.pt .rotate-handle{pointer-events:auto}
 .smart-guides{position:absolute;inset:0;display:none;pointer-events:none;z-index:4}
 .smart-guides.on{display:block}
 .smart-guides i{position:absolute;display:none;border-color:#42e5c4}
@@ -292,6 +293,21 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     <div><label>가로 픽셀</label><input type="number" id="resolutionW" value="1920" min="320" max="7680"></div>
     <div><label>세로 픽셀</label><input type="number" id="resolutionH" value="1080" min="240" max="4320"></div>
   </div>
+  <div class="sect on" id="stylePresetSection">
+    <div class="sh"><span>내 스타일 저장</span></div>
+    <div class="sb">
+      <label for="stylePresetName">스타일 이름</label>
+      <input type="text" id="stylePresetName" maxlength="48" placeholder="예: 주일예배 기본 자막">
+      <button type="button" id="saveStylePreset" style="width:100%;margin-top:8px">현재 글자·자막바 스타일 저장</button>
+      <label for="stylePresetSelect">저장된 스타일</label>
+      <select id="stylePresetSelect"><option value="">(선택)</option></select>
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="applyStylePreset" disabled>불러오기</button>
+        <button type="button" id="deleteStylePreset" disabled>삭제</button>
+      </div>
+      <div class="note">글꼴, 글자 효과, 자막바, 그라데이션, 위치와 불러온 이미지를 함께 저장합니다.</div>
+    </div>
+  </div>
 </section>
 <div class="splitter" data-split="left-strip" aria-label="왼쪽 패널 너비 조절"></div>
 <section class="col strip">
@@ -496,7 +512,65 @@ let lastUndoState="";
 let slideEditScope=localStorage.getItem("canticle-slide-edit-scope-v1")==="single"?"single":"all";
 let activeSlideKey="",selectedLayer="text",modifierLayerSelection=false,layerOrder=["bar","text"],globalSlideSettings=null,slideOverrides={};
 try{slideOverrides=JSON.parse(localStorage.getItem("canticle-slide-overrides-v1")||"{}")}catch(error){console.error("슬라이드별 설정을 읽지 못했습니다.",error)}
-const slideStyleIds=["font","size","auto","bold","italic","ul","st","mode","textAlign","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
+const slideStyleIds=["font","size","auto","bold","italic","ul","st","mode","textAlign","color","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
+const stylePresetsStorageKey="canticle-style-presets-v1";
+function readStylePresets(){
+  try{
+    const presets=JSON.parse(localStorage.getItem(stylePresetsStorageKey)||"[]");
+    if(!Array.isArray(presets))throw new Error("저장된 스타일 데이터 형식이 올바르지 않습니다.");
+    return presets.filter(preset=>preset&&typeof preset.name==="string"&&preset.style&&typeof preset.style==="object");
+  }catch(error){
+    console.error("저장된 스타일을 읽지 못했습니다.",error);
+    alert("저장된 스타일을 읽지 못했습니다: "+error.message);
+    return [];
+  }
+}
+let savedStylePresets=readStylePresets();
+function renderSavedStylePresets(selectedName=""){
+  const select=$("stylePresetSelect");
+  select.innerHTML='<option value="">(선택)</option>';
+  savedStylePresets.forEach(preset=>{
+    const option=document.createElement("option");
+    option.value=preset.name;option.textContent=preset.name;select.appendChild(option);
+  });
+  select.value=selectedName;
+  $("applyStylePreset").disabled=!select.value;
+  $("deleteStylePreset").disabled=!select.value;
+}
+function storeStylePresets(presets,selectedName=""){
+  try{
+    localStorage.setItem(stylePresetsStorageKey,JSON.stringify(presets));
+    savedStylePresets=presets;
+    renderSavedStylePresets(selectedName);
+    return true;
+  }catch(error){
+    console.error("스타일을 저장하지 못했습니다.",error);
+    alert("스타일을 저장하지 못했습니다. 저장 공간이 부족할 수 있습니다: "+error.message);
+    return false;
+  }
+}
+async function compressPresetImage(data){
+  if(!data)return "";
+  const image=new Image();
+  await new Promise((resolve,reject)=>{
+    image.onload=resolve;
+    image.onerror=()=>reject(new Error("스타일 이미지 데이터를 읽지 못했습니다."));
+    image.src=data;
+  });
+  const scale=Math.min(1,2400/image.naturalWidth,2400/image.naturalHeight);
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext("2d");
+  if(!context)throw new Error("스타일 이미지 압축용 캔버스를 만들 수 없습니다.");
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+  let hasTransparency=false;
+  for(let index=3;index<pixels.length;index+=4){
+    if(pixels[index]!==255){hasTransparency=true;break}
+  }
+  return canvas.toDataURL(hasTransparency?"image/png":"image/jpeg",0.9);
+}
 function captureControlValues(ids){
   return ids.reduce((state,id)=>{
     const element=$(id);if(!element)return state;
@@ -1382,6 +1456,40 @@ $("clearSource").onclick=()=>{
   imgData="";barimgData="";
   $("sourceImg").value="";syncBarColorField();recordUndo();preview();
 };
+$("stylePresetSelect").onchange=()=>{
+  const selected=!!$("stylePresetSelect").value;
+  $("applyStylePreset").disabled=!selected;
+  $("deleteStylePreset").disabled=!selected;
+};
+$("saveStylePreset").onclick=async()=>{
+  const name=$("stylePresetName").value.trim();
+  if(!name){alert("스타일 이름을 입력하세요.");$("stylePresetName").focus();return}
+  const existing=savedStylePresets.some(preset=>preset.name===name);
+  if(existing&&!confirm(`'${name}' 스타일을 덮어쓸까요?`))return;
+  try{
+    const background=await compressPresetImage(imgData);
+    const barImage=barimgData===imgData?background:await compressPresetImage(barimgData);
+    const preset={name,style:captureSlideStyle(),imgData:background,barimgData:barImage};
+    storeStylePresets([...savedStylePresets.filter(item=>item.name!==name),preset],name);
+  }catch(error){
+    console.error("스타일 이미지 저장 중 오류가 발생했습니다.",error);
+    alert("스타일을 저장하지 못했습니다: "+error.message);
+  }
+};
+$("applyStylePreset").onclick=()=>{
+  const preset=savedStylePresets.find(item=>item.name===$("stylePresetSelect").value);
+  if(!preset)return;
+  applySlideStyle(preset.style);
+  imgData=preset.imgData||"";barimgData=preset.barimgData||"";
+  $("sourceImg").value="";
+  syncBarColorField();persistSlideSettings();preview();recordUndo();
+};
+$("deleteStylePreset").onclick=()=>{
+  const name=$("stylePresetSelect").value;
+  if(!name)return;
+  if(!confirm(`'${name}' 스타일을 삭제할까요?`))return;
+  storeStylePresets(savedStylePresets.filter(preset=>preset.name!==name));
+};
 
 /* ===== 저장된 곡 (이 브라우저에만) ===== */
 function lib(){try{return JSON.parse(localStorage.getItem("songs")||"{}")}catch(e){return {}}}
@@ -2067,7 +2175,7 @@ buildFonts();$("font").value="맑은 고딕";
 renderGradientStops([{color:"#000000",position:0},{color:"#D1A84E",position:100}]);
 renderGradientTemplateGallery("barGradientTemplates","bar");
 renderGradientTemplateGallery("textGradientTemplates","text");
-renderSavedGradients();syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();updateSlideScopeButtons();
+renderSavedGradients();renderSavedStylePresets();syncGradientEditor();syncTextGradientEditor();syncBarModes();syncBarColorField();syncTextColorField();syncTextAlignButtons();updateSlideScopeButtons();
 globalSlideSettings=captureSlideStyle();
 refresh();preview();lastUndoState=JSON.stringify(snapshotState());
 // 이전에 허용한 적이 있으면 내 컴퓨터 글꼴을 자동으로 읽어옴

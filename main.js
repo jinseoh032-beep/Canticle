@@ -7,6 +7,7 @@ const { autoUpdater } = require("electron-updater");
 app.setName("Canticle");
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
+autoUpdater.autoRunAppAfterInstall = true;
 autoUpdater.requestHeaders = {"Cache-Control":"no-cache, no-store","Pragma":"no-cache"};
 
 let mainWindow=null;
@@ -100,7 +101,9 @@ function installDownloadedUpdate(){
   BrowserWindow.getAllWindows().forEach(window=>{
     if(!window.isDestroyed())window.destroy();
   });
-  autoUpdater.quitAndInstall(true,true);
+  autoUpdater.autoRunAppAfterInstall=true;
+  if(process.platform==="darwin")autoUpdater.quitAndInstall();
+  else autoUpdater.quitAndInstall(true,true);
 }
 
 async function startUpdateDownload(){
