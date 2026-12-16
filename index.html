@@ -125,7 +125,7 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 .tbtns button.on{background:#000;color:#fff}
 .editing{background:#242424;border-color:#505050}
 .tabs{display:flex;margin:-12px -12px 8px;border-bottom:1px solid var(--ln);position:sticky;top:-12px;background:var(--p);z-index:5}
-.tabs button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;color:var(--mu);border-bottom:2px solid transparent}
+.tabs button{flex:1 1 auto;white-space:nowrap;font-size:.75rem;border:0;border-radius:0;background:none;padding:12px 3px;color:var(--mu);border-bottom:2px solid transparent}
 .tabs button.on{color:#fff;border-bottom-color:var(--ac)}
 .tabc{display:none}.tabc.on{display:block}
 .sect{background:var(--p2);border:1px solid var(--ln);border-radius:8px;margin-top:10px}
@@ -433,7 +433,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     </div></div>
     <div class="sect on"><div class="sh"><span>텍스트</span></div><div class="sb">
       <div class="row"><div><label>문자 간격</label><input type="number" id="ls" value="0" min="-5" max="30"></div></div>
-      <div class="row">
+      <div class="row" style="align-items:flex-end">
         <div><label>가로 위치 (%)</label><input type="number" id="txx" value="0" min="-200" max="200"></div>
         <div><label>세로 위치 (%)</label><input type="number" id="txy" value="0" min="-200" max="200"></div>
         <div><label>글자 상자 높이 (%)</label><input type="number" id="txh" value="110" min="5" max="400"></div>

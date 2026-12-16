@@ -43,7 +43,6 @@ jobs:
   macos:
     name: Build and publish macOS
     needs: windows
-    continue-on-error: true
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +70,13 @@ jobs:
           cp icon.png build/Canticle.iconset/icon_512x512@2x.png
           iconutil -c icns build/Canticle.iconset -o build/icon.icns
       - name: Build macOS update archive
-        run: npx electron-builder --mac zip --x64 --publish never
+        run: |
+          if [ -z "$CSC_LINK" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            echo "::warning::No macOS signing certificate is configured; automatic updates require a signed app."
+          fi
+          npx electron-builder --mac zip --x64 --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -98,7 +103,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build macOS DMG
-        run: npx electron-builder --mac dmg --x64 --publish never
+        run: |
+          if [ -z "$CSC_LINK" ]; then
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            echo "::warning::No macOS signing certificate is configured; automatic updates require a signed app."
+          fi
+          npx electron-builder --mac dmg --x64 --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
