@@ -1,6 +1,6 @@
 {
   "name": "canticle",
-  "version": "2.2.15",
+  "version": "2.2.16",
   "description": "Canticle 찬양 가사 PPT 제작 프로그램",
   "main": "main.js",
   "author": "익산장산교회 방송부",
@@ -38,6 +38,7 @@
     "files": [
       "index.html",
       "main.js",
+      "lyric-layout.js",
       "pptx-animation.js",
       "ppt-import.js",
       "score-import.js",

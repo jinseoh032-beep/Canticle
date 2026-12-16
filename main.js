@@ -28,6 +28,7 @@ const pngExportFolders=new Map();
 const pdfExportJobs=new Map();
 const updateNotesPath=path.join(app.getPath("userData"),"update-notes.json");
 const CURRENT_RELEASE_NOTES=[
+  "가사 줄 수 선택과 자동 줄 나눔, 회전 각도 고정, 저장된 글자 스타일 표시를 개선했습니다.",
   "슬라이드 해상도 프리셋과 직접 입력한 크기를 미리보기에 반영합니다.",
   "글자와 자막바를 각각 선택해 이동·회전하고, 선택한 슬라이드 또는 전체 슬라이드에 설정을 적용할 수 있습니다.",
   "PPTX, ProPresenter/HolySoft/OpenLP 텍스트, PNG 묶음, PDF, 라이브 전체화면 내보내기를 추가했습니다.",

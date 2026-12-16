@@ -69,8 +69,8 @@ jobs:
           sips -z 512 512 icon.png --out build/Canticle.iconset/icon_512x512.png
           cp icon.png build/Canticle.iconset/icon_512x512@2x.png
           iconutil -c icns build/Canticle.iconset -o build/icon.icns
-      - name: Build macOS DMG and update archive
-        run: npm run dist:mac -- --publish never
+      - name: Build macOS update archive
+        run: npx electron-builder --mac zip --x64 --publish never
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
@@ -81,13 +81,26 @@ jobs:
         shell: bash
         run: |
           test -f dist/latest-mac.yml
-          test -n "$(find dist -maxdepth 1 -name '*.dmg' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.zip' -print -quit)"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Canticle ${{ github.ref_name }}
           files: |
-            dist/*.dmg
             dist/*.zip
+            dist/*.zip.blockmap
             dist/latest-mac.yml
+          fail_on_unmatched_files: true
+      - name: Build macOS DMG
+        run: npx electron-builder --mac dmg --x64 --publish never
+        env:
+          CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
+          CSC_KEY_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: dist/*.dmg
           fail_on_unmatched_files: true
