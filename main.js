@@ -219,6 +219,7 @@ function createWindow() {
     height: 900,
     minWidth: 1100,
     minHeight: 700,
+    fullscreen: true,
     icon: path.join(__dirname, "icon.png"),
     autoHideMenuBar: true,
     backgroundColor: "#0c1522",
