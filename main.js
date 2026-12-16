@@ -7,6 +7,7 @@ const { autoUpdater } = require("electron-updater");
 const { extractPptxContent } = require("./score-import");
 const { convertLegacyPpt } = require("./ppt-import");
 const { requireUpdateAssets } = require("./update-release");
+const { selectMacAsset, prepareMacUpdate, launchMacInstaller } = require("./mac-app-updater");
 app.setName("Canticle");
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -24,11 +25,13 @@ let scheduledUpdatePending=false;
 let installWhenQuit=false;
 let pendingUpdate=null;
 let latestReleaseInfo=null;
+let macUpdatePlan=null;
 const githubLatestReleaseUrl="https://api.github.com/repos/jinseoh032-beep/Canticle/releases/latest";
 const pngExportFolders=new Map();
 const pdfExportJobs=new Map();
 const updateNotesPath=path.join(app.getPath("userData"),"update-notes.json");
 const CURRENT_RELEASE_NOTES=[
+  "맥에서 GitHub 업데이트 파일을 확인하고 앱을 교체하는 기능을 추가했습니다.",
   "전체화면 글자 렌더링과 애니메이션 편집, 업데이트 파일 확인을 개선했습니다.",
   "가사 줄 수 선택과 자동 줄 나눔, 회전 각도 고정, 저장된 글자 스타일 표시를 개선했습니다.",
   "슬라이드 해상도 프리셋과 직접 입력한 크기를 미리보기에 반영합니다.",
@@ -113,6 +116,11 @@ function checkForUpdates(){
       }
 
       requireUpdateAssets(release.assets,process.platform,release.version);
+      if(process.platform==="darwin"){
+        selectMacAsset(release,process.arch);
+        announceUpdate({version:release.version});
+        return {isUpdateAvailable:true,updateInfo:{version:release.version}};
+      }
       const result=await autoUpdater.checkForUpdates();
       const metadataVersion=result?.updateInfo?.version;
       if(metadataVersion&&compareVersions(metadataVersion,release.version)!==0){
@@ -122,6 +130,31 @@ function checkForUpdates(){
     })().finally(()=>{updateCheckPromise=null});
   }
   return updateCheckPromise;
+}
+
+function announceUpdate(info){
+  pendingUpdate=info;
+  const notes=releaseNotes(info);
+  if(process.platform==="darwin")notes.unshift("맥 업데이트는 GitHub 파일의 무결성을 확인하지만 Apple 개발자 서명으로 검증되지는 않습니다.");
+  fs.writeFileSync(updateNotesPath,JSON.stringify({notes,version:info.version,date:new Date().toISOString()}));
+  sendUpdate("update-available",{version:info.version,notes});
+  if(scheduledUpdatePending){
+    scheduledUpdatePending=false;
+    installWhenQuit=true;
+    if(process.platform!=="darwin")autoUpdater.autoInstallOnAppQuit=true;
+    startUpdateDownload().catch(error=>{
+      console.error("예약 업데이트를 다운로드하지 못했습니다.",error);
+      sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
+    });
+  }
+}
+
+async function installMacUpdate(){
+  if(!macUpdatePlan)throw new Error("준비된 맥 업데이트가 없습니다.");
+  await launchMacInstaller(macUpdatePlan,process.execPath,path.join(__dirname,"mac-update-helper.js"),path.join(app.getPath("userData"),"mac-update-error.log"));
+  updateReadyToInstall=false;
+  installWhenQuit=false;
+  app.quit();
 }
 
 function installDownloadedUpdate(){
@@ -134,9 +167,16 @@ function installDownloadedUpdate(){
 }
 
 app.on("before-quit",(event)=>{
-  if(process.platform!=="win32"||!installWhenQuit||!updateReadyToInstall)return;
+  if(!["darwin","win32"].includes(process.platform)||!installWhenQuit||!updateReadyToInstall)return;
   event.preventDefault();
-  installDownloadedUpdate();
+  if(process.platform==="darwin"){
+    installWhenQuit=false;
+    installMacUpdate().catch(error=>{
+      updateInstalling=false;
+      console.error("맥 업데이트를 설치하지 못했습니다.",error);
+      sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
+    });
+  }else if(process.platform==="win32")installDownloadedUpdate();
 });
 
 async function startUpdateDownload(){
@@ -145,10 +185,23 @@ async function startUpdateDownload(){
   updateDownloading=true;
   sendUpdate("update-progress",{type:"downloading",version:pendingUpdate?.version,percent:0});
   try{
+    if(process.platform==="darwin"){
+      if(!pendingUpdate||!latestReleaseInfo||pendingUpdate.version!==latestReleaseInfo.version)throw new Error("먼저 업데이트를 다시 확인해 주세요.");
+      macUpdatePlan=await prepareMacUpdate(latestReleaseInfo,process.arch,process.execPath,(transferred,total)=>{
+        sendUpdate("update-progress",{type:"downloading",version:pendingUpdate.version,percent:transferred/total*100,transferred,total});
+      });
+      updateDownloading=false;
+      updateInstalling=true;
+      updateReadyToInstall=true;
+      sendUpdate("update-progress",{type:"ready",version:pendingUpdate.version,percent:100,installOnQuit:installWhenQuit});
+      if(!installWhenQuit)await installMacUpdate();
+      return true;
+    }
     await autoUpdater.downloadUpdate();
     return true;
   }catch(error){
     updateDownloading=false;
+    updateInstalling=false;
     updateReadyToInstall=false;
     if(installWhenQuit){
       installWhenQuit=false;
@@ -249,19 +302,7 @@ function createWindow() {
         sendUpdate("update-status",{type:"error",message:`GitHub 최신 릴리스(v${latestReleaseInfo.version})와 업데이트 파일(v${info.version}) 버전이 다릅니다.`});
         return;
       }
-      pendingUpdate=info;
-      const notes=releaseNotes(info);
-      fs.writeFileSync(updateNotesPath,JSON.stringify({notes,version:info.version,date:new Date().toISOString()}));
-      sendUpdate("update-available",{version:info.version,notes});
-      if(scheduledUpdatePending){
-        scheduledUpdatePending=false;
-        installWhenQuit=true;
-        autoUpdater.autoInstallOnAppQuit=true;
-        startUpdateDownload().catch(error=>{
-          console.error("예약 업데이트를 다운로드하지 못했습니다.",error);
-          sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
-        });
-      }
+      announceUpdate(info);
     });
 
     autoUpdater.on("update-not-available",(info)=>{
@@ -541,7 +582,7 @@ app.whenReady().then(() => {
       scheduledTimer=null;
       if(pendingUpdate){
         installWhenQuit=true;
-        autoUpdater.autoInstallOnAppQuit=true;
+        if(process.platform!=="darwin")autoUpdater.autoInstallOnAppQuit=true;
         startUpdateDownload().catch(error=>{
           console.error("예약 업데이트를 다운로드하지 못했습니다.",error);
           sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});

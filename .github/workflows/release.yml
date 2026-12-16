@@ -88,6 +88,7 @@ jobs:
         run: |
           test -f dist/latest-mac.yml
           test -n "$(find dist -maxdepth 1 -name '*.zip' -print -quit)"
+          node -e 'const p=require("./package.json"); require("./mac-app-updater").validateArchive(`dist/Canticle-${p.version}-x64.zip`);'
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
