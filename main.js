@@ -6,6 +6,7 @@ const crypto = require("crypto");
 const { autoUpdater } = require("electron-updater");
 const { extractPptxContent } = require("./score-import");
 const { convertLegacyPpt } = require("./ppt-import");
+const { requireUpdateAssets } = require("./update-release");
 app.setName("Canticle");
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
@@ -28,9 +29,10 @@ const pngExportFolders=new Map();
 const pdfExportJobs=new Map();
 const updateNotesPath=path.join(app.getPath("userData"),"update-notes.json");
 const CURRENT_RELEASE_NOTES=[
+  "전체화면 글자 렌더링과 애니메이션 편집, 업데이트 파일 확인을 개선했습니다.",
   "가사 줄 수 선택과 자동 줄 나눔, 회전 각도 고정, 저장된 글자 스타일 표시를 개선했습니다.",
   "슬라이드 해상도 프리셋과 직접 입력한 크기를 미리보기에 반영합니다.",
-  "글자와 자막바를 각각 선택해 이동·회전하고, 선택한 슬라이드 또는 전체 슬라이드에 설정을 적용할 수 있습니다.",
+  "글자와 자막바를 각각 선택해 이동·회전하고, 전체 슬라이드에 설정을 적용할 수 있습니다.",
   "PPTX, ProPresenter/HolySoft/OpenLP 텍스트, PNG 묶음, PDF, 라이브 전체화면 내보내기를 추가했습니다.",
   "레이어를 마우스 오른쪽 버튼으로 앞/뒤에 배치하고, 각 파일을 바탕화면 기준 저장 창으로 저장합니다.",
   "새 업데이트를 발견하면 지금/나중/예약을 선택하고, 다운로드 진행률과 자동 설치를 확인할 수 있습니다.",
@@ -40,6 +42,14 @@ const CURRENT_RELEASE_NOTES=[
 
 function sendUpdate(channel,data){
   if(mainWindow&&!mainWindow.isDestroyed())mainWindow.webContents.send(channel,data);
+}
+
+function updateErrorMessage(error){
+  const message=String(error?.message||"");
+  if(/HttpError|Cannot find latest|Headers:|at createHttpError/i.test(message)){
+    return "업데이트 파일에 접근하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+  }
+  return message.split(/\r?\n/)[0].slice(0,200)||"업데이트를 진행하지 못했습니다. 다시 시도해 주세요.";
 }
 
 function getLocalOcrWorkerPath(){
@@ -79,7 +89,7 @@ async function fetchLatestRelease(){
   if(!response.ok)throw new Error(`GitHub 최신 버전을 확인하지 못했습니다 (HTTP ${response.status}).`);
   const release=await response.json();
   if(release.draft||release.prerelease||!release.tag_name)throw new Error("공개된 안정 버전 릴리스를 찾지 못했습니다.");
-  return {version:String(release.tag_name).replace(/^v/i,""),body:typeof release.body==="string"?release.body:""};
+  return {version:String(release.tag_name).replace(/^v/i,""),body:typeof release.body==="string"?release.body:"",assets:release.assets};
 }
 
 function checkForUpdates(){
@@ -102,6 +112,7 @@ function checkForUpdates(){
         return {isUpdateAvailable:false,updateInfo:{version:release.version}};
       }
 
+      requireUpdateAssets(release.assets,process.platform,release.version);
       const result=await autoUpdater.checkForUpdates();
       const metadataVersion=result?.updateInfo?.version;
       if(metadataVersion&&compareVersions(metadataVersion,release.version)!==0){
@@ -117,10 +128,6 @@ function installDownloadedUpdate(){
   updateReadyToInstall=false;
   installWhenQuit=false;
   autoUpdater.autoInstallOnAppQuit=false;
-  app.removeAllListeners("window-all-closed");
-  BrowserWindow.getAllWindows().forEach(window=>{
-    if(!window.isDestroyed())window.destroy();
-  });
   autoUpdater.autoRunAppAfterInstall=true;
   if(process.platform==="darwin")autoUpdater.quitAndInstall();
   else autoUpdater.quitAndInstall(true,true);
@@ -252,7 +259,7 @@ function createWindow() {
         autoUpdater.autoInstallOnAppQuit=true;
         startUpdateDownload().catch(error=>{
           console.error("예약 업데이트를 다운로드하지 못했습니다.",error);
-          sendUpdate("update-status",{type:"error",message:error.message});
+          sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
         });
       }
     });
@@ -285,13 +292,14 @@ function createWindow() {
     });
 
     autoUpdater.on("error",(error)=>{
+      console.error("자동 업데이트 오류:",error);
       updateDownloading=false;
       updateInstalling=false;
       updateReadyToInstall=false;
       scheduledUpdatePending=false;
       installWhenQuit=false;
       autoUpdater.autoInstallOnAppQuit=false;
-      sendUpdate("update-status",{type:"error",message:error.message});
+      sendUpdate("update-status",{type:"error",message:"업데이트를 완료하지 못했습니다. 인터넷 연결과 앱 서명 상태를 확인한 뒤 다시 시도해 주세요."});
     });
 
     autoUpdater.on("update-downloaded",(info)=>{
@@ -318,7 +326,7 @@ function createWindow() {
   mainWindow.webContents.once("did-finish-load",()=>{
     if(app.isPackaged)setTimeout(()=>checkForUpdates().catch(error=>{
       console.error("자동 업데이트를 확인하지 못했습니다.",error);
-      sendUpdate("update-status",{type:"error",message:error.message});
+      sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
     }),500);
   });
 }
@@ -505,8 +513,10 @@ app.whenReady().then(() => {
       await checkForUpdates();
       return {message:"업데이트 확인을 완료했습니다."};
     }catch(error){
-      sendUpdate("update-status",{type:"error",message:error.message});
-      return {message:"업데이트 서버에 연결하지 못했습니다: "+error.message};
+      console.error("업데이트를 확인하지 못했습니다.",error);
+      const message=updateErrorMessage(error);
+      sendUpdate("update-status",{type:"error",message});
+      return {message:"업데이트 서버에 연결하지 못했습니다: "+message};
     }
   });
 
@@ -515,8 +525,10 @@ app.whenReady().then(() => {
       const started=await startUpdateDownload();
       return {started,message:started?"업데이트 다운로드를 시작했습니다.":"업데이트가 이미 진행 중입니다."};
     }catch(error){
-      sendUpdate("update-status",{type:"error",message:error.message});
-      return {started:false,message:error.message};
+      console.error("업데이트를 다운로드하지 못했습니다.",error);
+      const message=updateErrorMessage(error);
+      sendUpdate("update-status",{type:"error",message});
+      return {started:false,message};
     }
   });
 
@@ -532,14 +544,14 @@ app.whenReady().then(() => {
         autoUpdater.autoInstallOnAppQuit=true;
         startUpdateDownload().catch(error=>{
           console.error("예약 업데이트를 다운로드하지 못했습니다.",error);
-          sendUpdate("update-status",{type:"error",message:error.message});
+          sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
         });
       }else{
         scheduledUpdatePending=true;
         checkForUpdates().catch(error=>{
           scheduledUpdatePending=false;
           console.error("예약 업데이트를 확인하지 못했습니다.",error);
-          sendUpdate("update-status",{type:"error",message:error.message});
+          sendUpdate("update-status",{type:"error",message:updateErrorMessage(error)});
         });
       }
     },delay);

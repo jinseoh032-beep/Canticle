@@ -1,6 +1,6 @@
 {
   "name": "canticle",
-  "version": "2.2.16",
+  "version": "2.2.17",
   "description": "Canticle 찬양 가사 PPT 제작 프로그램",
   "main": "main.js",
   "author": "익산장산교회 방송부",
@@ -38,6 +38,7 @@
     "files": [
       "index.html",
       "main.js",
+      "update-release.js",
       "lyric-layout.js",
       "pptx-animation.js",
       "ppt-import.js",
@@ -54,7 +55,9 @@
     },
     "mac": {
       "icon": "build/icon.icns",
-      "identity": null,
+      "extendInfo": {
+        "NSHighResolutionCapable": true
+      },
       "artifactName": "${productName}-${version}-${arch}.${ext}",
       "target": [
         {

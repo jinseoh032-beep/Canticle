@@ -79,7 +79,7 @@ h3.pt1{margin:0 0 8px;font-size:1rem;color:#fff}
 #prev{position:relative;aspect-ratio:var(--preview-ratio,16/9);width:86%;max-width:none;flex:0 0 auto;margin:0 auto;background:#000;background-size:cover;background-position:center;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.6)}
 .pvwrap{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
 .tag{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;z-index:5}
-.bar,.pt,.background-image-layer{position:absolute;transition:left 80ms ease-out,top 80ms ease-out,width 80ms ease-out,height 80ms ease-out,transform 80ms ease-out,font-size 80ms ease-out}
+.bar,.pt,.background-image-layer{position:absolute}
 .background-image-layer{background-position:center;background-size:cover;background-repeat:no-repeat;z-index:1}
 .background-image-layer .rotate-handle{top:8px}
 .pt{display:flex;align-items:center;white-space:pre-line;line-height:1.3;overflow:visible;word-break:keep-all;pointer-events:none}
@@ -288,7 +288,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   </div>
 </dialog>
 <section id="updateProgressPanel" class="update-progress" role="status" aria-live="polite" hidden>
-  <div class="update-progress-head"><strong id="updateProgressTitle">Canticle 업데이트</strong><span id="updateProgressPercent">0%</span></div>
+  <div class="update-progress-head"><strong id="updateProgressTitle">Canticle 업데이트</strong><span id="updateProgressPercent">0%</span><button type="button" id="closeUpdateProgress" aria-label="업데이트 상태 닫기">✕</button></div>
   <progress id="updateProgressBar" max="100" value="0"></progress>
   <div id="updateProgressDetail" class="update-progress-detail"></div>
 </section>
@@ -346,7 +346,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <div class="gridhead">슬라이드 <span id="gridcount"></span></div>
   <div class="slide-edit-scope">
     <label>슬라이드 수정 범위</label>
-    <div class="seg"><button type="button" id="scopeSingle">선택한 슬라이드</button><button type="button" id="scopeAll" class="on">전체 슬라이드</button></div>
+    <div class="seg"><button type="button" id="scopeAll" class="on">전체 슬라이드</button></div>
   </div>
   <div id="thumbs"></div>
 </section>
@@ -374,6 +374,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
   <div class="tabs" id="tabs">
     <button type="button" data-t="t1" class="on">글상자</button>
     <button type="button" data-t="t2">자막바·배경</button>
+    <button type="button" data-t="t3">애니메이션</button>
     <button type="button" data-t="t4">업데이트</button>
   </div>
 
@@ -467,13 +468,6 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
       <div class="row"><div><label>배경 너비 (%)</label><input type="number" id="iw" value="100" min="5" max="400"></div><div><label>배경 높이 (%)</label><input type="number" id="ih" value="100" min="5" max="400"></div></div>
       <label>배경 회전 (°)</label><input type="number" id="ir" value="0" min="-180" max="180">
     </div></div>
-    <div class="sect on"><div class="sh"><span>애니메이션</span></div><div class="sb">
-      <label for="barAnimation">자막바 애니메이션</label>
-      <select id="barAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
-      <label for="textAnimation">글자 애니메이션</label>
-      <select id="textAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
-      <div class="note">미리보기와 전체 화면에 적용됩니다. PowerPoint 슬라이드 쇼에서는 각 효과가 클릭할 때 재생됩니다.</div>
-    </div></div>
     <div class="sect hastg"><div class="sh"><span>단색 자막바</span><label class="tg"><input type="checkbox" id="usebar" checked><i></i></label></div><div class="sb">
       <div id="barColorField"><label>자막바 색</label><input type="color" id="barc" value="#000000"></div>
       <div class="row"><div><label>가로 위치 (%)</label><input type="number" id="bx" value="0" min="-200" max="200"></div><div><label>세로 위치 (%)</label><input type="number" id="by" value="0" min="-200" max="200"></div></div>
@@ -503,6 +497,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}dialog ol{padding-left:20px;line-heig
     </div></div>
     <div class="sect on"><div class="sh"><span>편집용 배경 (크로마키)</span></div><div class="sb">
       <label>배경 색 (초록 = 크로마키)</label><input type="color" id="bg" value="#00b140">
+    </div></div>
+  </div>
+
+  <div class="tabc" id="t3">
+    <div class="sect on"><div class="sh"><span>애니메이션</span></div><div class="sb">
+      <label for="barAnimation">자막바 애니메이션</label>
+      <select id="barAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
+      <label for="textAnimation">글자 애니메이션</label>
+      <select id="textAnimation"><option value="none">없음</option><option value="fade">페이드</option><option value="fly">아래에서 날아오기</option><option value="wipe">닦아내기</option><option value="zoom">확대/축소</option></select>
+      <div class="note">미리보기와 전체 화면에 적용됩니다. PowerPoint 슬라이드 쇼에서는 각 효과가 클릭할 때 재생됩니다.</div>
     </div></div>
   </div>
 
@@ -563,7 +567,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 let imgData="",barimgData="",cur=0,Q=[],editIdx=null,view="edit";
 let undoStack=[],redoStack=[];
 let lastUndoState="";
-let slideEditScope=localStorage.getItem("canticle-slide-edit-scope-v1")==="single"?"single":"all";
+let slideEditScope="all";
 let activeSlideKey="",selectedLayer="text",modifierLayerSelection=false,layerOrder=["bar","text"],globalSlideSettings=null,slideOverrides={};
 try{slideOverrides=JSON.parse(localStorage.getItem("canticle-slide-overrides-v1")||"{}")}catch(error){console.error("슬라이드별 설정을 읽지 못했습니다.",error)}
 const slideStyleIds=["font","size","bold","italic","ul","st","mode","textAlign","color","ls","txx","txy","txh","txw","txr","outl","oc","ow","shd","sc","sa","so","sb","sd","bg","ix","iy","iw","ih","ir","barc","usebar","useGradient","useTextGradient","bx","by","bw","bh","br","op","barAnimation","textAnimation","barGradientAngle","savedGradient","gradientName","textGradientAngle","textSavedGradient","textGradientName"];
@@ -683,7 +687,6 @@ function setSlideEditScope(scope){
   updateSlideScopeButtons();preview();recordUndo();
 }
 function updateSlideScopeButtons(){
-  $("scopeSingle").classList.toggle("on",slideEditScope==="single");
   $("scopeAll").classList.toggle("on",slideEditScope==="all");
 }
 function snapshotState(){
@@ -693,7 +696,7 @@ function snapshotState(){
     slideEditScope,globalSlideSettings:globalSlideSettings?JSON.stringify(globalSlideSettings):"",
     slideOverrides:JSON.stringify(slideOverrides),
     layerOrder:[...layerOrder],
-    settings:[...document.querySelectorAll("#t1 input, #t1 select, #t2 input, #t2 select")].reduce((m,e)=>{
+    settings:[...document.querySelectorAll("#t1 input, #t1 select, #t2 input, #t2 select, #t3 select")].reduce((m,e)=>{
       if(e.type==="file")return m;
       if(e.id)m[e.id]=e.type==="checkbox"?e.checked:e.value;return m;
     },{}),
@@ -1088,9 +1091,12 @@ function playEntrance(element,effect){
     wipe:[{opacity,clipPath:"inset(0 100% 0 0)"},{opacity,clipPath:"inset(0 0 0 0)"}],
     zoom:[{opacity:0,scale:"0.6"},{opacity,scale:"1"}]
   }[effect];
-  if(keyframes)element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});
+  if(keyframes){
+    const animation=element.animate(keyframes,{duration:500,easing:"ease-out",fill:"both"});
+    animation.onfinish=()=>animation.cancel();
+  }
 }
-function paint(el,s,w,out){
+function paint(el,s,w,out,animationKey){
   const k=w/960,bg=barGeo(),tg=textGeo(),pct=v=>(v*100)+"%";
   const reusable=el===$("prev")||el===$("stageview");
   if(out){el.style.backgroundColor="#1a1a1a";el.style.backgroundImage=`url("${outSrc()}")`}
@@ -1108,14 +1114,20 @@ function paint(el,s,w,out){
     if(!b){b=document.createElement("div");b.className="bar";b.dataset.kind="bar";b.innerHTML=resizeHandles+'<span class="rotate-handle" aria-label="자막바 회전"></span>';el.appendChild(b)}
     b.style.left=pct(bg.l);b.style.top=pct(bg.t);b.style.width=pct(bg.w);b.style.height=pct(bg.h);
     b.style.background=barBackground();b.style.backgroundSize=barimgData?"cover":"auto";
-    b.style.opacity=$("op").value/100;b.style.transform=`rotate(${+$("br").value||0}deg)`;
-    if(el===$("prev")||el===$("stageview"))playEntrance(b,$("barAnimation").value);
+    b.style.opacity=$("op").value/100;b.style.transform=+$("br").value?`rotate(${+$("br").value}deg)`:"none";
+    if(reusable){
+      const signature=JSON.stringify([animationKey,$("barAnimation").value]);
+      if(b.dataset.animationSignature!==signature){b.dataset.animationSignature=signature;playEntrance(b,$("barAnimation").value)}
+    }
   }else if(b)b.remove();
   let t=reusable?el.querySelector(".pt"):null;
   if(!t){t=document.createElement("div");t.className="pt";t.dataset.kind="text";t.innerHTML=resizeHandles+'<span class="rotate-handle" aria-label="글자 회전"></span><span class="text-content"></span>';el.appendChild(t)}
   const content=t.querySelector(".text-content");
   content.textContent=s?s.lines.join("\n"):"가사를 입력하면 여기에 나타납니다";
-  if(el===$("prev")||el===$("stageview"))playEntrance(t,$("textAnimation").value);
+  if(reusable){
+    const signature=JSON.stringify([animationKey,$("textAnimation").value]);
+    if(t.dataset.animationSignature!==signature){t.dataset.animationSignature=signature;playEntrance(t,$("textAnimation").value)}
+  }
   content.style.width="100%";content.style.textAlign=tg.align;
   content.style.justifyContent=tg.align==="left"?"flex-start":tg.align==="right"?"flex-end":"center";
   t.style.left=pct(tg.l);t.style.top=pct(tg.t);
@@ -1124,7 +1136,7 @@ function paint(el,s,w,out){
   t.style.padding=`0 ${14*k}px`;
   t.style.fontFamily=fcss();
   t.style.fontSize=(+$("size").value||54)*k+"px";
-  t.style.transform=`rotate(${+$("txr").value||0}deg)`;
+  t.style.transform=+$("txr").value?`rotate(${+$("txr").value}deg)`:"none";
   t.style.transformOrigin="center";
   t.style.fontWeight=$("bold").checked?"700":"400";
   t.style.fontStyle=$("italic").checked?"italic":"normal";
@@ -1323,7 +1335,7 @@ function preview(){
     applySlideStyle(slideOverrides[currentKey]||globalSlideSettings);
   }else if(slideEditScope==="all")activeSlideKey=currentKey;
   updatePreviewSizing();
-  const p=$("prev");paint(p,L[cur],p.clientWidth||480,view==="out");
+  const p=$("prev");paint(p,L[cur],p.clientWidth||480,view==="out",cur);
   if(view==="out"&&!document.fullscreenElement){const g=document.createElement("div");g.className="tag";g.textContent="송출 화면 · 크로마키 제거 · 임시 배경";p.appendChild(g)}
   $("count").textContent=L.length?`슬라이드 ${cur+1} / ${L.length}`:"슬라이드 없음";
   const activeStyle=slideEditScope==="single"?captureSlideStyle():null;
@@ -1600,7 +1612,6 @@ $("textDeleteGradient").onclick=()=>{
 };
 $("pv").onclick=()=>{cur=Math.max(0,cur-1);preview()};
 $("nx").onclick=()=>{cur=cur+1;preview()};
-$("scopeSingle").onclick=()=>setSlideEditScope("single");
 $("scopeAll").onclick=()=>setSlideEditScope("all");
 let initialEditorState;
 $("resetSlide").onclick=()=>$("resetChoice").showModal();
@@ -2135,18 +2146,18 @@ function paintStage(){
     const page=liveExportPages[stageSlideIndex],activeStyle=captureSlideStyle();
     if(page?.style)applySlideStyle(page.style);
     if(page?.blank){v.innerHTML="";v.style.backgroundColor="#1a1a1a";v.style.backgroundImage=`url("${outSrc()}")`}
-    else paint(v,page?.slide,v.clientWidth||960,true);
+    else paint(v,page?.slide,v.clientWidth||960,true,`live:${stageSlideIndex}`);
     applySlideStyle(activeStyle);return;
   }
   const L=slidesFor($("title").value.trim(),$("lyrics").value,$("tsl").checked);
   if(cur>=L.length)cur=Math.max(0,L.length-1);
-  paint(v,L[cur],v.clientWidth||960,view==="out");
+  paint(v,L[cur],v.clientWidth||960,view==="out",`preview:${cur}`);
 }
 function openLiveOutput(pages){
-  liveExportPages=pages;stageSlideIndex=0;stageOn=true;$("stage").style.display="flex";paintStage();
+  liveExportPages=pages;stageSlideIndex=0;stageOn=true;$("stageview").innerHTML="";$("stage").style.display="flex";paintStage();
   try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(error){console.error("전체 화면을 시작하지 못했습니다.",error)}
 }
-function openStage(){liveExportPages=null;stageOn=true;$("stage").style.display="flex";paintStage();
+function openStage(){liveExportPages=null;stageOn=true;$("stageview").innerHTML="";$("stage").style.display="flex";paintStage();
   try{const el=$("stage"),r=el.requestFullscreen?el.requestFullscreen():(el.webkitRequestFullscreen&&el.webkitRequestFullscreen());if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function closeStage(){stageOn=false;liveExportPages=null;$("stage").style.display="none";try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}
 $("fs").onclick=openStage;$("stageX").onclick=e=>{e.stopPropagation();closeStage()};
@@ -2176,6 +2187,7 @@ $("copyEmail").onclick=async()=>{
 };
 $("openMail").onclick=()=>{location.href="mailto:"+$("contactEmail").value};
 let updateMessageSequence=0;
+$("closeUpdateProgress").onclick=()=>{updateMessageSequence++;$("updateProgressPanel").hidden=true};
 function renderUpdateNotes(notes,version){
   const validNotes=Array.isArray(notes)?notes.filter(note=>typeof note==="string"&&note.trim()):[];
   $("updateNotes").innerHTML=validNotes.length?validNotes.map(note=>"<p>"+esc(note)+"</p>").join(""):"현재 업데이트 기록이 없습니다.";

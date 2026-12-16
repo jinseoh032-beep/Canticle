@@ -32,6 +32,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Canticle ${{ github.ref_name }}
+          draft: true
           files: |
             dist/*.exe
             dist/*.blockmap
@@ -86,11 +87,16 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Canticle ${{ github.ref_name }}
+          draft: true
           files: |
             dist/*.zip
             dist/*.zip.blockmap
             dist/latest-mac.yml
           fail_on_unmatched_files: true
+      - name: Publish release after both update packages are ready
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Build macOS DMG
         run: npx electron-builder --mac dmg --x64 --publish never
         env:
